@@ -1,0 +1,32 @@
+.attribute-examples { --surface: rgb(210,210,210); --nav: rgb(198,198,198); --line: rgb(150,150,150); --selected: rgb(115,151,203); --code: rgb(239,239,239); --tab: rgb(195,195,195); --fg: rgb(46,46,46); }
+.attribute-examples.dark { --surface: rgb(47,47,47); --nav: rgb(53,53,53); --line: rgb(34,34,34); --selected: rgb(50,76,120); --code: rgb(24,24,24); --tab: rgb(39,39,39); --fg: rgb(175,175,175); }
+#example-layout, #example-vertical-layout { flex-grow: 1; min-height: 0; }
+#example-sidebar { min-width: 160px; background-color: var(--nav); border-right-width: 1px; border-right-color: var(--line); }
+#example-search { align-self: stretch; max-width: none; flex-shrink: 0; height: 18px; margin: 3px 3px 2px 5px; }
+#example-navigation { flex-grow: 1; min-height: 0; }
+#example-navigation Button, #example-tabs Button, #example-code-toolbar Button { border-radius: 0; margin: 0; border-width: 0; padding: 0; }
+#example-navigation .example-category, #example-navigation .example-menu-item { height: 22px; flex-shrink: 0; color: var(--fg); background-color: var(--nav); border-bottom-width: 1px; border-bottom-color: var(--line); }
+#example-navigation .example-category { flex-direction: row; align-items: center; justify-content: space-between; padding-left: 15px; padding-right: 9px; }
+#example-navigation #disclosure { font-size: 10px; }
+#example-navigation .example-menu-item { -unity-text-align: middle-left; padding-left: 32px; }
+#example-navigation .example-menu-item:hover, #example-navigation .example-category:hover { background-color: rgba(128,128,128,0.26); }
+#example-navigation .example-menu-item.selected { background-color: var(--selected); }
+#example-main { min-width: 220px; min-height: 0; color: var(--fg); background-color: var(--surface); }
+#example-header { flex-shrink: 0; padding: 10px 10px 14px 12px; min-height: 101px; }
+#example-title-row { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+#example-heading { font-size: 22px; margin: 0; padding: 0; }
+#example-title-row Button { width: 120px; height: 18px; margin: 0; padding: 0; }
+#example-description { white-space: normal; margin: 0; padding: 0; }
+#example-tabs { flex-direction: row; flex-shrink: 0; flex-wrap: wrap; background-color: var(--tab); border-top-width: 1px; border-bottom-width: 1px; border-color: var(--line); }
+#example-tabs .example-tab { flex-grow: 1; height: 28px; flex-direction: row; align-items: center; justify-content: center; background-color: var(--tab); border-right-width: 1px; border-right-color: var(--line); padding: 0 5px; }
+#example-tabs .example-tab.selected { background-color: var(--surface); }
+#example-tabs Image { width: 14px; height: 14px; margin-right: 4px; }
+#example-preview { flex-grow: 1; min-height: 64px; background-color: var(--tab); }
+#example-preview .unity-inspector-element { padding: 20px 22px 8px 24px; }
+.dark #example-preview .alchemy-inspector-group--dark { --alchemy-group-body: rgb(47,47,47); --alchemy-group-header: rgb(59,59,59); }
+#example-code-panel { min-height: 65px; background-color: var(--code); }
+#example-code-toolbar { height: 24px; flex-shrink: 0; flex-direction: row; background-color: var(--surface); border-top-width: 1px; border-bottom-width: 1px; border-color: var(--line); }
+#example-code-toolbar Button { padding: 0 6px; border-right-width: 1px; border-right-color: var(--line); background-color: var(--surface); }
+#source-toolbar-spacer { flex-grow: 1; border-right-width: 1px; border-right-color: var(--line); }
+#example-code-scroll { flex-grow: 1; min-height: 0; }
+#example-code { margin: 3px 7px 9px 7px; padding: 0; font-size: 12px; -unity-text-align: upper-left; }

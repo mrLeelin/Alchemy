@@ -1,4 +1,5 @@
 using System;
+using Alchemy.Inspector;
 using UnityEngine.UIElements;
 
 namespace Alchemy.Editor
@@ -14,11 +15,16 @@ namespace Alchemy.Editor
         /// <param name="label">Label text</param>
         public abstract VisualElement CreateRootElement(string label);
 
+        internal virtual VisualElement CreateRootElement(string label, object target, Func<object> getCurrentTarget) => CreateRootElement(label);
+
         /// <summary>
         /// Returns the corresponding visual element when the root visual element differs depending on the attribute value.
         /// </summary>
         /// <param name="attribute">Target attribute</param>
         public virtual VisualElement GetGroupElement(Attribute attribute) => null;
+
+        // A group can be declared on several members. Options apply only to their exact group path.
+        internal virtual void RegisterDeclaration(PropertyGroupAttribute declaration) { }
 
         /// <summary>
         /// ID used to identify the group.

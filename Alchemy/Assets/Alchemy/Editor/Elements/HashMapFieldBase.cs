@@ -8,7 +8,9 @@ namespace Alchemy.Editor.Elements
 {
     public abstract class HashMapFieldBase : VisualElement
     {
-        public HashMapFieldBase(object collection, string label)
+        public HashMapFieldBase(object collection, string label) : this(collection, label, false, false) { }
+
+        protected HashMapFieldBase(object collection, string label, bool deferBuild, bool fixedKeys)
         {
             this.collection = collection;
 
@@ -37,11 +39,11 @@ namespace Alchemy.Editor.Elements
                 },
                 text = "+ Add"
             };
-            foldout.Add(addButton);
+            if (!fixedKeys) foldout.Add(addButton);
 
             foldout.Add(new VisualElement() { style = { minHeight = 4f } });
 
-            Rebuild();
+            if (!deferBuild) Rebuild();
         }
 
         readonly VisualElement inputForm;
@@ -54,6 +56,9 @@ namespace Alchemy.Editor.Elements
         bool isInputting;
 
         public event Action<object> OnValueChanged;
+        internal event Action BeforeCollectionChange;
+
+        protected void NotifyBeforeChange() => BeforeCollectionChange?.Invoke();
 
         public void RegisterOnValueChangedCallback(Action<object> callback)
         {
@@ -88,11 +93,14 @@ namespace Alchemy.Editor.Elements
         void EndInput()
         {
             if (!isInputting) return;
+            var value = inputForm.Q<HashMapItemBase>().Value;
+            if (CheckElement(value)) return;
             isInputting = false;
 
             addButton.text = "+ Add";
             addButton.SetEnabled(true);
-            AddElement(inputForm.Q<HashMapItemBase>().Value);
+            NotifyBeforeChange();
+            AddElement(value);
             OnValueChanged?.Invoke(collection);
             Rebuild();
         }
@@ -122,7 +130,8 @@ namespace Alchemy.Editor.Elements
                 element.OnClose += () =>
                 {
                     if (isInputting) return;
-                    var remove = RemoveElement(item);
+                    NotifyBeforeChange();
+                    var remove = RemoveElement(element.Value);
                     if (remove)
                     {
                         OnValueChanged?.Invoke(collection);

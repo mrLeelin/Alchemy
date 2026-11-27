@@ -149,64 +149,82 @@ namespace Alchemy.Inspector
         public float Width { get; }
     }
 
+    /// <summary>Evaluates a named field, readable property, or parameterless method on the inspected object.</summary>
+    [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Method, AllowMultiple = true)]
+    public abstract class MemberConditionAttribute : Attribute
+    {
+        protected MemberConditionAttribute(string condition) => Condition = condition;
+
+        protected MemberConditionAttribute(string condition, object optionalValue) : this(condition)
+        {
+            Value = optionalValue;
+        }
+
+        /// <summary>The name of the member providing the condition.</summary>
+        public string Condition { get; }
+
+        /// <summary>The value to compare against, including an explicitly supplied null.</summary>
+        public object Value
+        {
+            get => expectedValue;
+            set
+            {
+                expectedValue = value;
+                HasComparisonValue = true;
+            }
+        }
+        object expectedValue;
+
+        /// <summary>Whether to compare against Value instead of testing a Boolean or object reference.</summary>
+        public bool HasComparisonValue { get; private set; }
+    }
+
     /// <summary>
     /// Hides the member in the Inspector when the specified condition evaluates to true.
     /// </summary>
     /// <alchemy-attr-category>Conditionals</alchemy-attr-category>
-    [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Method)]
-    public sealed class HideIfAttribute : Attribute
+    public sealed class HideIfAttribute : MemberConditionAttribute
     {
-        public HideIfAttribute(string condition) => Condition = condition;
+        public HideIfAttribute(string condition) : base(condition) { }
+        public HideIfAttribute(string condition, bool animate) : base(condition) => Animate = animate;
+        public HideIfAttribute(string condition, object optionalValue, bool animate = true) : base(condition, optionalValue) => Animate = animate;
 
-        /// <summary>
-        /// The name of the field, property, or method used to evaluate the condition.
-        /// </summary>
-        public string Condition { get; }
+        /// <summary>Animate subsequent visibility changes while the inspector is attached.</summary>
+        public bool Animate { get; set; } = true;
     }
 
     /// <summary>
     /// Displays the field in the Inspector when the specified condition evaluates to true.
     /// </summary>
     /// <alchemy-attr-category>Conditionals</alchemy-attr-category>
-    [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Method)]
-    public sealed class ShowIfAttribute : Attribute
+    public sealed class ShowIfAttribute : MemberConditionAttribute
     {
-        public ShowIfAttribute(string condition) => Condition = condition;
+        public ShowIfAttribute(string condition) : base(condition) { }
+        public ShowIfAttribute(string condition, bool animate) : base(condition) => Animate = animate;
+        public ShowIfAttribute(string condition, object optionalValue, bool animate = true) : base(condition, optionalValue) => Animate = animate;
 
-        /// <summary>
-        /// The name of the field, property, or method used to evaluate the condition.
-        /// </summary>
-        public string Condition { get; }
+        /// <summary>Animate subsequent visibility changes while the inspector is attached.</summary>
+        public bool Animate { get; set; } = true;
     }
 
     /// <summary>
     /// Disables the field when the specified condition evaluates to true.
     /// </summary>
     /// <alchemy-attr-category>Conditionals</alchemy-attr-category>
-    [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Method)]
-    public sealed class DisableIfAttribute : Attribute
+    public sealed class DisableIfAttribute : MemberConditionAttribute
     {
-        public DisableIfAttribute(string condition) => Condition = condition;
-
-        /// <summary>
-        /// The name of the field, property, or method used to evaluate the condition.
-        /// </summary>
-        public string Condition { get; }
+        public DisableIfAttribute(string condition) : base(condition) { }
+        public DisableIfAttribute(string condition, object optionalValue) : base(condition, optionalValue) { }
     }
 
     /// <summary>
     /// Enables the field when the specified condition evaluates to true.
     /// </summary>
     /// <alchemy-attr-category>Conditionals</alchemy-attr-category>
-    [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Method)]
-    public sealed class EnableIfAttribute : Attribute
+    public sealed class EnableIfAttribute : MemberConditionAttribute
     {
-        public EnableIfAttribute(string condition) => Condition = condition;
-
-        /// <summary>
-        /// The name of the field, property, or method used to evaluate the condition.
-        /// </summary>
-        public string Condition { get; }
+        public EnableIfAttribute(string condition) : base(condition) { }
+        public EnableIfAttribute(string condition, object optionalValue) : base(condition, optionalValue) { }
     }
 
     /// <summary>
@@ -579,8 +597,8 @@ namespace Alchemy.Inspector
     /// Changes how collections are displayed. This attribute can improve row readability and prevent users from changing the collection size or element order in the Inspector.
     /// </summary>
     /// <alchemy-attr-category>General</alchemy-attr-category>
-    [AttributeUsage(AttributeTargets.Field)]
-    public sealed class ListViewSettingsAttribute : Attribute
+    [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property)]
+    public class ListViewSettingsAttribute : Attribute
     {
         /// <summary>Whether to show the add/remove footer.</summary>
         public bool ShowAddRemoveFooter { get; set; } = true;

@@ -25,7 +25,8 @@ namespace Alchemy.Editor
             }
 
             readonly string name;
-            readonly AlchemyGroupDrawer drawer;
+            AlchemyGroupDrawer drawer;
+            bool hasExplicitDrawer;
 
             readonly List<(MemberInfo Member, int DeclaredAt, int Order, GroupLayout[] Groups)> members = new();
             readonly List<GroupNode> children = new();
@@ -82,6 +83,20 @@ namespace Alchemy.Editor
 
                 Order = hasDefinedOrder ? Math.Min(Order, attribute.Order) : attribute.Order;
                 hasDefinedOrder = true;
+            }
+
+            internal void RegisterDrawer(PropertyGroupAttribute attribute, Type targetType, string path, bool isLeaf)
+            {
+                if (!isLeaf && drawer != null) return;
+                if (drawer == null || (!hasExplicitDrawer && drawer.GetType() != AlchemyEditorUtility.FindGroupDrawerType(attribute)))
+                {
+                    drawer = AlchemyEditorUtility.CreateGroupDrawer(attribute, targetType, path);
+                }
+                else if (isLeaf)
+                {
+                    drawer.RegisterDeclaration(attribute);
+                }
+                hasExplicitDrawer |= isLeaf;
             }
 
             public void SortChildrenRecursive()
@@ -287,13 +302,13 @@ namespace Alchemy.Editor
             }
         }
 
-        public static void BuildElements(SerializedObject serializedObject, VisualElement rootElement, object target, Func<string, SerializedProperty> findPropertyFunc)
+        public static void BuildElements(SerializedObject serializedObject, VisualElement rootElement, object target, Func<string, SerializedProperty> findPropertyFunc, Func<object> getCurrentTarget = null)
         {
             if (target == null) return;
 
             var rootNode = BuildInspectorNode(target.GetType());
             rootNode.VisualElement = rootElement;
-            BuildNodeElements(rootNode, serializedObject, target, findPropertyFunc);
+            BuildNodeElements(rootNode, serializedObject, target, findPropertyFunc, getCurrentTarget);
             PrefabConditionalElement.SetInspectorTargets(rootElement, serializedObject, target);
         }
 
@@ -301,7 +316,8 @@ namespace Alchemy.Editor
             GroupNode node,
             SerializedObject serializedObject,
             object target,
-            Func<string, SerializedProperty> findPropertyFunc)
+            Func<string, SerializedProperty> findPropertyFunc,
+            Func<object> getCurrentTarget)
         {
             foreach (var item in EnumerateOrderedSiblings(node))
             {
@@ -314,11 +330,11 @@ namespace Alchemy.Editor
                     }
                     else
                     {
-                        child.VisualElement = child.Drawer.CreateRootElement(child.Name);
+                        child.VisualElement = child.Drawer.CreateRootElement(child.Name, target, getCurrentTarget);
                         node.VisualElement.Add(child.VisualElement);
                     }
 
-                    BuildNodeElements(child, serializedObject, target, findPropertyFunc);
+                    BuildNodeElements(child, serializedObject, target, findPropertyFunc, getCurrentTarget);
                     continue;
                 }
 
@@ -365,7 +381,7 @@ namespace Alchemy.Editor
             var isManagedReferenceProperty = property?.propertyType == SerializedPropertyType.ManagedReference;
 
             // Select the value UI before constructing a potentially expensive custom drawer.
-            if (ValueDropdownSource.GetAttribute(member) != null)
+            if (ValueDropdownGUI.HasValueControl(member))
             {
                 element = CreateMemberElement(serializedObject, target, member, property, findPropertyFunc);
             }
@@ -505,16 +521,17 @@ namespace Alchemy.Editor
                         var next = parentNode.FindChild(groupName);
                         if (next == null)
                         {
-                            var drawer = AlchemyEditorUtility.CreateGroupDrawer(group.Attribute, targetType, group.Path.NodePaths[i]);
-                            next = new GroupNode(groupName, drawer);
+                            next = new GroupNode(groupName, null);
                             parentNode.Add(next);
                         }
+                        bool isLeaf = i == names.Length - 1;
+                        next.RegisterDrawer(group.Attribute, targetType, group.Path.NodePaths[i], isLeaf);
 
                         // Earliest declaring member wins for group placement among siblings.
                         next.NotifyDeclaredAt(layout.DeclaredAt);
 
                         // Order on a group attribute applies to the leaf group of that path.
-                        if (i == names.Length - 1)
+                        if (isLeaf)
                         {
                             next.RegisterOrder(group.Attribute);
                         }
@@ -622,7 +639,12 @@ namespace Alchemy.Editor
                     // Create element if member has ShowInInspector attribute
                     if (memberInfo.HasCustomAttribute<ShowInInspectorAttribute>())
                     {
-                        return new ReflectionField(target, memberInfo);
+                        var reflected = new ReflectionField(target, memberInfo);
+                        // Reflected enum accessors reference one owner. Serialized fields use a
+                        // separate binding that can preserve each selected object's flag bits.
+                        if (EnumValueElement.IsRequested(memberInfo) && serializedObject?.targetObjects.Length > 1)
+                            reflected.SetEnabled(false);
+                        return reflected;
                     }
                     break;
             }

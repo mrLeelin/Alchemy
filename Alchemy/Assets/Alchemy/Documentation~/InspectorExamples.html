@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inspector attribute examples · Alchemy</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.6; }
+    body { max-width: 54rem; margin: 2rem auto; padding: 0 1.25rem; }
+    h1, h2 { line-height: 1.2; }
+    h2 { margin-top: 2.8rem; }
+    pre { overflow-x: auto; padding: .75rem 1rem; background: rgba(127,127,127,.12); }
+    code { font-family: ui-monospace, Consolas, monospace; }
+    li { margin-bottom: .25rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Inspector attribute examples</h1>
+  <p>Open <strong>Tools → Alchemy → Attributes Example Window</strong> in the Unity Editor. Choose an attribute on the left and edit its preview. <strong>View Component Code</strong> shows the complete component. <strong>Copy View</strong> copies the displayed code. <strong>Save Component Script</strong> exports the example as a component you can attach to a GameObject. Preview edits last for the current tab session.</p>
+  <nav aria-label="Attribute documentation"><ul>
+    <li><a href="#box-group">Box Group</a> and <a href="#foldout-group">Foldout Group</a></li>
+    <li><a href="#list-drawer-settings">List Drawer Settings</a> and <a href="#dictionary-drawer-settings">Dictionary Drawer Settings</a></li>
+    <li><a href="#enum-toggle-buttons">Enum Toggle Buttons</a> and <a href="#enum-paging">Enum Paging</a></li>
+    <li><a href="#member-conditions">Show If, Hide If, Enable If and Disable If</a></li>
+  </ul></nav>
+
+  <section id="box-group">
+    <h2>Box Group</h2>
+    <p>Apply the same group path to members that belong in one box. The default heading is the final segment of the path. Set <code>centerLabel: true</code> to center it, or <code>showLabel: false</code> to omit it. Supply <code>LabelText</code> to change the heading independently of the path. A heading beginning with <code>$</code> reads a named field, readable property or parameterless method on the inspected object. A null result displays <code>Null</code>.</p>
+    <pre><code>[BoxGroup("Character", centerLabel: true, LabelText = "$DisplayName")]
+public string DisplayName = "Ranger";
+
+[BoxGroup("Character")]
+public int Level = 1;</code></pre>
+    <p><strong>Groups → Box Group</strong> includes four tabs. Use <strong>Box Group</strong> for ordinary, centered, dynamic and hidden headings, <strong>Big Title Group</strong> for headings inside a box, <strong>Buttons In Boxes</strong> for method buttons and <strong>Multiple Stacked Boxes</strong> for several groups on one component.</p>
+  </section>
+  <section id="foldout-group">
+    <h2>Foldout Group</h2>
+    <p>Use <code>/</code> to nest groups. Supply an initial expanded state on one member. Alchemy remembers manual foldout choices by group path for that Inspector. On the first visit, a group without an explicit state uses <strong>Expand Foldout Groups By Default</strong> in Alchemy settings.</p>
+    <pre><code>[FoldoutGroup("Audio", expanded: true)]
+public float Volume = 1;
+
+[FoldoutGroup("Audio/Advanced")]
+public float Pitch = 1;</code></pre>
+  </section>
+  <section id="list-drawer-settings">
+    <h2>List Drawer Settings</h2>
+    <p>Use on a <code>List&lt;T&gt;</code>, a one-dimensional array or a visible list property. <code>DefaultExpandedState</code> sets the initial state of the foldout each time the drawer is created. <code>Expanded = true</code> keeps rows visible and removes the foldout. <code>ShowItemCount</code> controls the count and <code>ShowIndexLabels</code> shows row indices. <code>ListElementLabelName</code> takes a field, readable property or parameterless method on the element type.</p>
+    <pre><code>[ListDrawerSettings(DefaultExpandedState = true, ShowIndexLabels = true,
+    DraggableItems = false, HideRemoveButton = true)]
+public List&lt;string&gt; Stages = new List&lt;string&gt;();</code></pre>
+    <p><code>DraggableItems</code>, <code>HideAddButton</code> and <code>HideRemoveButton</code> can be set independently. <code>IsReadOnly</code> fixes the list length and order while existing row values stay editable. Apply <code>[ReadOnly]</code> to disable the entire field. Enable <code>ShowPaging</code> to divide a long list into pages. The default page size is 15. Setting <code>NumberOfItemsPerPage</code> enables paging unless <code>ShowPaging</code> is explicitly false. Row indices refer to the underlying collection. Custom add/remove functions, row coloring, per-row IMGUI callbacks and multi-column tables require other drawers.</p>
+  </section>
+  <section id="dictionary-drawer-settings">
+    <h2>Dictionary Drawer Settings</h2>
+    <p><code>KeyLabel</code> and <code>ValueLabel</code> name the columns or fields. <code>KeyColumnWidth</code> is the preferred width in points in <code>OneLine</code> mode. Choose <code>Foldout</code> to use the project's default expansion, or <code>CollapsedFoldout</code> / <code>ExpandedFoldout</code> to set an explicit initial state per entry.</p>
+    <pre><code>[NonSerialized, ShowInInspector]
+[DictionaryDrawerSettings(KeyLabel = "Item", ValueLabel = "Price", KeyColumnWidth = 150)]
+public Dictionary&lt;string, int&gt; Prices = new Dictionary&lt;string, int&gt; { { "Potion", 10 } };</code></pre>
+    <p><code>IsReadOnly</code> locks adding, removing and renaming keys. Existing values remain editable. The editor rejects duplicate and null keys. Existing string and value-type keys can be renamed. The example above edits an in-memory dictionary.</p>
+    <p>For persistent storage of a plain dictionary, install <code>com.unity.serialization</code>, mark the partial host type with <code>[AlchemySerialize]</code> and mark the field with <code>[AlchemySerializeField]</code> from <code>Alchemy.Serialization</code>. A serializable <code>Dictionary</code> subclass implementing <code>ISerializationCallbackReceiver</code> can keep its own backing fields and serialization format. Existing Odin-serialized assets require a data migration before switching serializers.</p>
+  </section>
+  <section id="enum-toggle-buttons">
+    <h2>Enum Toggle Buttons</h2>
+    <p><code>[EnumToggleButtons]</code> displays the named values as buttons. An ordinary enum selects one value. A <code>[Flags]</code> enum toggles bits, including named composite values. Selecting the zero value clears the mask. A mixed selection preserves each target's unrelated bits. Use <code>[InspectorName("…")]</code> on an enum member to change its caption.</p>
+    <pre><code>[Flags] public enum Access { None = 0, Read = 1, Write = 2, Both = Read | Write }
+
+[EnumToggleButtons] public Access Permissions;</code></pre>
+  </section>
+  <section id="enum-paging">
+    <h2>Enum Paging</h2>
+    <p><code>[EnumPaging]</code> uses previous and next buttons to cycle through the named values, including enums with gaps. Click the center button to choose a named value directly. An unlisted value steps to the first entry going forward or the last going backward. Use toggle buttons to compose arbitrary flag combinations.</p>
+    <pre><code>public enum Difficulty { Easy = 10, Normal = 20, Hard = 50 }
+
+[EnumPaging] public Difficulty Level;</code></pre>
+  </section>
+  <section id="member-conditions">
+    <h2>Show If, Hide If, Enable If and Disable If</h2>
+    <p>Specify the name of a field, readable property or parameterless method. A boolean member supplies a condition directly. To compare against an enum, reference or explicit <code>null</code>, provide a comparison value. With multiple conditions, every applicable visibility or editability rule must allow the member for each selected target.</p>
+    <pre><code>public enum Weapon { Melee, Ranged }
+public Weapon Kind;
+
+[ShowIf(nameof(Kind), Weapon.Ranged)]
+public float Range;
+
+public bool Locked;
+
+[DisableIf(nameof(Locked))]
+public int Capacity;</code></pre>
+    <p>On <code>ShowIf</code> and <code>HideIf</code>, the positional boolean in <code>ShowIf(nameof(Locked), false)</code> controls animation. Use <code>optionalValue: false</code> for a comparison against false. Move an Odin <code>@</code> expression into a named boolean property or method. Use <code>[ShowInInspector]</code> when the decorated member itself is a C# property. A getter-only scalar property displays its computed value. Editable properties need a setter or explicitly managed mutable data, and persistence depends on their backing storage.</p>
+  </section>
+</main>
+</body>
+</html>

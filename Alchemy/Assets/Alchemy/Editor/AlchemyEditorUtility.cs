@@ -44,6 +44,8 @@ namespace Alchemy.Editor
             // Use the concrete node path (not always attribute.GroupPath) so nested
             // intermediates like "A" from "A/B" do not share state keys with "B".
             drawer.SetUniqueId("AlchemyGroupId_" + targetType.FullName + "_" + (groupPath ?? attribute.GroupPath));
+            if (groupPath == null || groupPath == attribute.GroupPath)
+                drawer.RegisterDeclaration(attribute);
             return drawer;
         }
     }

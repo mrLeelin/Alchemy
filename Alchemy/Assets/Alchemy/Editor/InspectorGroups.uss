@@ -1,0 +1,51 @@
+.alchemy-inspector-group {
+    width: 100%;
+    min-width: 0;
+    margin-top: 2px;
+    margin-bottom: 1px;
+    margin-left: 0;
+    margin-right: 0;
+    border-width: 1px;
+    border-color: var(--alchemy-group-border);
+    background-color: var(--alchemy-group-body);
+}
+
+.alchemy-inspector-group--dark {
+    --alchemy-group-border: rgba(0, 0, 0, 0.40);
+    --alchemy-group-header: rgba(255, 255, 255, 0.055);
+    --alchemy-group-body: rgba(0, 0, 0, 0.055);
+}
+
+.alchemy-inspector-group--light {
+    --alchemy-group-border: rgba(0, 0, 0, 0.26);
+    --alchemy-group-header: rgba(0, 0, 0, 0.055);
+    --alchemy-group-body: rgba(255, 255, 255, 0.10);
+}
+
+.alchemy-inspector-group__header {
+    margin: 0;
+    min-height: 20px;
+    padding-left: 4px;
+    padding-right: 4px;
+    -unity-text-align: middle-left;
+    background-color: var(--alchemy-group-header);
+}
+
+.alchemy-inspector-group__content {
+    margin-left: 0;
+    padding: 2px 4px 3px 4px;
+    border-top-width: 1px;
+    border-top-color: var(--alchemy-group-border);
+}
+
+.alchemy-inspector-box-group {
+    padding: 0 4px 3px 4px;
+}
+
+.alchemy-inspector-box-group > .alchemy-inspector-group__header {
+    margin-left: -4px;
+    margin-right: -4px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--alchemy-group-border);
+    -unity-font-style: normal;
+}

@@ -52,9 +52,8 @@ namespace Alchemy.Editor
             };
         }
 
-        public static ListView CreateListViewFromFieldInfo(object target, FieldInfo fieldInfo)
+        public static ListView CreateListViewFromFieldInfo(object target, FieldInfo fieldInfo, ListViewSettingsAttribute settings)
         {
-            var settings = fieldInfo.GetCustomAttribute<ListViewSettingsAttribute>();
             var listView = new ListView();
             ApplyListViewSettings(listView, settings);
             listView.showBoundCollectionSize = settings == null ? true : (settings.ShowFoldoutHeader && settings.ShowBoundCollectionSize);
@@ -129,15 +128,111 @@ namespace Alchemy.Editor
             return listView;
         }
 
-        // Appearance, selection, and reordering options. The footer and size field depend on how the list is bound.
+        public static ListViewSettingsAttribute GetListViewSettings(MemberInfo member)
+        {
+            // If both spellings are present, prefer the derived settings rather than throwing
+            // AmbiguousMatchException while constructing the remainder of the Inspector.
+            return member?.GetCustomAttribute<ListDrawerSettingsAttribute>() ?? member?.GetCustomAttribute<ListViewSettingsAttribute>();
+        }
+
+        // The footer and size field depend on how the list is bound.
         public static void ApplyListViewSettings(ListView listView, ListViewSettingsAttribute settings)
         {
-            listView.reorderable = settings == null ? true : settings.Reorderable;
+            listView.reorderable = (settings?.Reorderable ?? true) && !(settings is ListDrawerSettingsAttribute { IsReadOnly: true });
             listView.reorderMode = settings == null ? ListViewReorderMode.Animated : settings.ReorderMode;
             listView.showBorder = settings == null ? true : settings.ShowBorder;
             listView.showFoldoutHeader = settings == null ? true : settings.ShowFoldoutHeader;
             listView.selectionType = settings == null ? SelectionType.Multiple : settings.SelectionType;
             listView.showAlternatingRowBackgrounds = settings == null ? AlternatingRowBackground.None : settings.ShowAlternatingRowBackgrounds;
+        }
+
+        internal static void ApplyListDrawerControls(ListView list, ListDrawerSettingsAttribute settings, bool nativeFooter)
+        {
+            if (settings == null) return;
+
+            if (nativeFooter)
+            {
+                list.showAddRemoveFooter = settings.ShowAddRemoveFooter && !settings.IsReadOnly &&
+                    !(settings.HideAddButton && settings.HideRemoveButton);
+                if (settings.HideAddButton && list.Q<Button>("unity-list-view__add-button") is { } add)
+                    add.style.display = DisplayStyle.None;
+                if (settings.HideRemoveButton && list.Q<Button>("unity-list-view__remove-button") is { } remove)
+                    remove.style.display = DisplayStyle.None;
+            }
+
+            if (settings.IsReadOnly)
+            {
+                list.reorderable = false;
+#if UNITY_6000_0_OR_NEWER
+                list.allowAdd = false;
+                list.allowRemove = false;
+#endif
+            }
+            if (settings.ShowFoldout && settings.DefaultExpandedStateHasValue && list.Q<Foldout>() is { } foldout)
+            {
+                foldout.value = settings.DefaultExpandedState;
+            }
+        }
+
+        internal static Label CreateListDrawerHeader(ListView list, ListDrawerSettingsAttribute settings)
+        {
+            if (settings == null) return null;
+            VisualElement header;
+            if (settings.ShowFoldout)
+            {
+                header = list.Q<Foldout>()?.Q<Toggle>();
+            }
+            else
+            {
+                // An always-open list still identifies the member, even without a disclosure toggle.
+                header = new VisualElement { name = "alchemy-list-open-header", style = { flexDirection = FlexDirection.Row } };
+                var title = new Label(list.headerTitle) { name = "alchemy-list-title" };
+                title.style.flexGrow = 1;
+                title.style.unityFontStyleAndWeight = FontStyle.Bold;
+                header.Add(title);
+                list.hierarchy.Insert(0, header);
+            }
+            if (header == null || !settings.ShowItemCount) return null;
+            var count = new Label { name = "alchemy-list-item-count", pickingMode = PickingMode.Ignore };
+            count.style.unityTextAlign = TextAnchor.MiddleRight;
+            count.style.marginRight = 4;
+            count.style.marginLeft = StyleKeyword.Auto;
+            header.Add(count);
+            return count;
+        }
+
+        internal static void SetListTitle(ListView list, string title)
+        {
+            list.headerTitle = title;
+            if (!list.showFoldoutHeader && list.hierarchy.childCount > 0 &&
+                list.hierarchy[0].name == "alchemy-list-open-header" &&
+                list.hierarchy[0].Q<Label>("alchemy-list-title") is { } label)
+                label.text = title;
+        }
+
+        internal static void ShowListIndex(VisualElement row, int index)
+        {
+            if (row.childCount > 0 && row[0].name == "alchemy-list-row-index")
+            {
+                ((Label)row[0]).text = index.ToString();
+                return;
+            }
+            var number = new Label(index.ToString()) { name = "alchemy-list-row-index", pickingMode = PickingMode.Ignore };
+            number.style.minWidth = 22;
+            number.style.unityTextAlign = TextAnchor.UpperRight;
+            number.style.marginRight = 4;
+            row.style.flexDirection = FlexDirection.Row;
+            row.Insert(0, number);
+            if (row.childCount > 1)
+            {
+                row[1].style.flexGrow = 1;
+                row[1].style.minWidth = 0;
+            }
+        }
+
+        internal static string GetListElementLabel(object element, string member, string fallback)
+        {
+            return string.IsNullOrEmpty(member) ? fallback : ReflectionHelper.GetValue(element, member)?.ToString() ?? fallback;
         }
 
         public static PropertyField CreateObjectPropertyField(SerializedProperty property, Type type)

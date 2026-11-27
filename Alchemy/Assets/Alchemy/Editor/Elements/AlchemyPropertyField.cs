@@ -19,6 +19,13 @@ namespace Alchemy.Editor.Elements
         {
             var labelText = ObjectNames.NicifyVariableName(property.displayName);
 
+            if (!isArrayElement && DictionaryDrawerGUI.TryCreateSerialized(property, type, memberInfo, out var dictionary))
+            {
+                element = dictionary;
+                Add(element);
+                return;
+            }
+
             if (!ignoreValueDropdown && ValueDropdownGUI.TryCreateSerialized(property, type, memberInfo, out var dropdown))
             {
                 element = dropdown;
@@ -59,8 +66,10 @@ namespace Alchemy.Editor.Elements
                     {
                         var drawer = AlchemyEditorUtility.CreateGroupDrawer(groupAttribute, targetType);
 
-                        var root = drawer.CreateRootElement(labelText);
-                        InspectorHelper.BuildElements(property.serializedObject, root, property.GetValue<object>(), name => property.FindPropertyRelative(name));
+                        object CurrentTarget() => property.GetValue<object>();
+                        var target = CurrentTarget();
+                        var root = drawer.CreateRootElement(labelText, target, CurrentTarget);
+                        InspectorHelper.BuildElements(property.serializedObject, root, target, name => property.FindPropertyRelative(name), CurrentTarget);
                         if (root is BindableElement bindableElement) bindableElement.BindProperty(property);
                         element = root;
                     }
@@ -70,7 +79,8 @@ namespace Alchemy.Editor.Elements
 
                         var clickable = InternalAPIHelper.GetClickable(foldout.Q<Toggle>());
                         InternalAPIHelper.SetAcceptClicksIfDisabled(clickable, true);
-                        InspectorHelper.BuildElements(property.serializedObject, foldout, property.GetValue<object>(), name => property.FindPropertyRelative(name));
+                        object CurrentTarget() => property.GetValue<object>();
+                        InspectorHelper.BuildElements(property.serializedObject, foldout, CurrentTarget(), name => property.FindPropertyRelative(name), CurrentTarget);
                         foldout.BindProperty(property);
                         element = foldout;
                     }

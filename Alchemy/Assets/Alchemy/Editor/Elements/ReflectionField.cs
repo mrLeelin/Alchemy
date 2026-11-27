@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using Alchemy.Inspector;
 using UnityEditor;
@@ -9,6 +10,7 @@ namespace Alchemy.Editor.Elements
 {
     public sealed class ReflectionField : VisualElement
     {
+        Dictionary<object, bool> dictionaryEntryState;
         public ReflectionField(object target, MemberInfo memberInfo)
         {
             Rebuild(target, memberInfo);
@@ -40,6 +42,14 @@ namespace Alchemy.Editor.Elements
                 return;
             }
 
+            if (DictionaryDrawerGUI.TryCreateReflection(target, memberInfo,
+                () => OnBeforeValueChange?.Invoke(target),
+                () => OnValueChanged?.Invoke(target), ref dictionaryEntryState, out var dictionary))
+            {
+                Add(dictionary);
+                return;
+            }
+
             object value;
             GenericField element;
             switch (memberInfo)
@@ -48,7 +58,7 @@ namespace Alchemy.Editor.Elements
                 case FieldInfo fieldInfo:
                     value = fieldInfo.IsStatic ? fieldInfo.GetValue(null) : target == null ? TypeHelper.GetDefaultValue(fieldInfo.FieldType) : fieldInfo.GetValue(target);
                     var fieldType = target == null ? fieldInfo.FieldType : fieldInfo.GetValue(target)?.GetType() ?? fieldInfo.FieldType;
-                    element = new GenericField(value, fieldType, ObjectNames.NicifyVariableName(memberInfo.Name), true);
+                    element = new GenericField(value, fieldType, ObjectNames.NicifyVariableName(memberInfo.Name), true, memberInfo);
                     element.OnValueChanged += x =>
                     {
                         OnBeforeValueChange?.Invoke(target);
@@ -69,7 +79,7 @@ namespace Alchemy.Editor.Elements
 
                     value = propertyInfo.GetMethod.IsStatic ? propertyInfo.GetValue(null) : target == null ? TypeHelper.GetDefaultValue(propertyInfo.PropertyType) : propertyInfo.GetValue(target);
                     var propertyType = target == null ? propertyInfo.PropertyType : propertyInfo.GetValue(target)?.GetType() ?? propertyInfo.PropertyType;
-                    element = new GenericField(value, propertyType, ObjectNames.NicifyVariableName(memberInfo.Name), true);
+                    element = new GenericField(value, propertyType, ObjectNames.NicifyVariableName(memberInfo.Name), true, memberInfo);
                     element.OnValueChanged += x =>
                     {
                         OnBeforeValueChange?.Invoke(target);

@@ -44,6 +44,7 @@ namespace Alchemy.Editor.Elements
         {
             public Item(object collection, object elementObj, string label)
             {
+                value = elementObj;
                 var box = new Box()
                 {
                     style = {

@@ -1,5 +1,23 @@
 namespace Alchemy.Inspector
 {
+    /// <summary>Displays a heading above a group of inspector members.</summary>
+    public sealed class TitleGroupAttribute : PropertyGroupAttribute
+    {
+        public TitleGroupAttribute(string groupPath) : base(groupPath) { }
+    }
+
+    /// <summary>Arranges members in a column without drawing a frame.</summary>
+    public sealed class VerticalGroupAttribute : PropertyGroupAttribute
+    {
+        public VerticalGroupAttribute(string groupPath) : base(groupPath) { }
+    }
+
+    /// <summary>Arranges method buttons side by side within the named group.</summary>
+    public sealed class ButtonGroupAttribute : PropertyGroupAttribute
+    {
+        public ButtonGroupAttribute(string groupPath = "Buttons") : base(groupPath) { }
+    }
+
     /// <summary>
     /// Creates a group to display multiple members together.
     /// </summary>
@@ -28,6 +46,23 @@ namespace Alchemy.Inspector
         public BoxGroupAttribute(int order) : base(order) { }
 
         public BoxGroupAttribute(string groupPath, int order) : base(groupPath, order) { }
+
+        public BoxGroupAttribute(string groupPath, bool showLabel = true, bool centerLabel = false) : base(groupPath)
+        {
+            ShowLabel = showLabel;
+            CenterLabel = centerLabel;
+        }
+
+        public BoxGroupAttribute(string groupPath, bool showLabel, bool centerLabel, int order) : base(groupPath, order)
+        {
+            ShowLabel = showLabel;
+            CenterLabel = centerLabel;
+        }
+
+        public bool ShowLabel { get; set; } = true;
+        public bool CenterLabel { get; set; }
+        /// <summary>Overrides the group name in the header. Prefix a member name with $ to read the title from it.</summary>
+        public string LabelText { get; set; }
     }
 
     /// <summary>
@@ -76,6 +111,24 @@ namespace Alchemy.Inspector
         public FoldoutGroupAttribute(int order) : base(order) { }
 
         public FoldoutGroupAttribute(string groupPath, int order) : base(groupPath, order) { }
+
+        public FoldoutGroupAttribute(string groupPath, bool expanded) : base(groupPath) => Expanded = expanded;
+
+        public FoldoutGroupAttribute(string groupPath, bool expanded, int order) : base(groupPath, order) => Expanded = expanded;
+
+        /// <summary>Initial expansion when there is no previously saved state for this group.</summary>
+        public bool Expanded
+        {
+            get => expanded;
+            set
+            {
+                expanded = value;
+                HasDefinedExpanded = true;
+            }
+        }
+
+        public bool HasDefinedExpanded { get; private set; }
+        bool expanded;
     }
 
     /// <summary>

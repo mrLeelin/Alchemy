@@ -135,44 +135,16 @@ namespace Alchemy.Editor.Drawers
     }
 
     [CustomAttributeDrawer(typeof(HideIfAttribute))]
-    public sealed class HideIfDrawer : TrackSerializedObjectAttributeDrawer
-    {
-        protected override void OnInspectorChanged()
-        {
-            var condition = ReflectionHelper.GetValueBool(Target, ((HideIfAttribute)Attribute).Condition);
-            TargetElement.style.display = condition ? DisplayStyle.None : DisplayStyle.Flex;
-        }
-    }
+    public sealed class HideIfDrawer : MemberConditionDrawer { }
 
     [CustomAttributeDrawer(typeof(ShowIfAttribute))]
-    public sealed class ShowIfDrawer : TrackSerializedObjectAttributeDrawer
-    {
-        protected override void OnInspectorChanged()
-        {
-            var condition = ReflectionHelper.GetValueBool(Target, ((ShowIfAttribute)Attribute).Condition);
-            TargetElement.style.display = !condition ? DisplayStyle.None : DisplayStyle.Flex;
-        }
-    }
+    public sealed class ShowIfDrawer : MemberConditionDrawer { }
 
     [CustomAttributeDrawer(typeof(DisableIfAttribute))]
-    public sealed class DisableIfDrawer : TrackSerializedObjectAttributeDrawer
-    {
-        protected override void OnInspectorChanged()
-        {
-            var condition = ReflectionHelper.GetValueBool(Target, ((DisableIfAttribute)Attribute).Condition);
-            TargetElement.SetEnabled(!condition);
-        }
-    }
+    public sealed class DisableIfDrawer : MemberConditionDrawer { }
 
     [CustomAttributeDrawer(typeof(EnableIfAttribute))]
-    public sealed class EnableIfDrawer : TrackSerializedObjectAttributeDrawer
-    {
-        protected override void OnInspectorChanged()
-        {
-            var condition = ReflectionHelper.GetValueBool(Target, ((EnableIfAttribute)Attribute).Condition);
-            TargetElement.SetEnabled(condition);
-        }
-    }
+    public sealed class EnableIfDrawer : MemberConditionDrawer { }
 
     [CustomAttributeDrawer(typeof(ChildObjectsOnlyAttribute))]
     public sealed class ChildObjectsOnlyDrawer : ObjectReferenceValidationDrawer

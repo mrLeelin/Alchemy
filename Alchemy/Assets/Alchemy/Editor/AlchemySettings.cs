@@ -61,10 +61,12 @@ namespace Alchemy.Editor
                         GUILayout.Space(10f);
                         using (new EditorGUILayout.VerticalScope())
                         {
-                            EditorGUILayout.LabelField("Hierarchy", EditorStyles.boldLabel);
-
                             using (var changeCheck = new EditorGUI.ChangeCheckScope())
                             {
+                                EditorGUILayout.LabelField("Inspector", EditorStyles.boldLabel);
+                                EditorGUILayout.PropertyField(serializedObject.FindProperty(nameof(expandFoldoutGroupsByDefault)));
+                                EditorGUILayout.Space();
+                                EditorGUILayout.LabelField("Hierarchy", EditorStyles.boldLabel);
                                 EditorGUILayout.PropertyField(serializedObject.FindProperty("hierarchyObjectMode"));
                                 EditorGUILayout.PropertyField(serializedObject.FindProperty("showHierarchyToggles"), new GUIContent("Show Toggles"));
                                 EditorGUILayout.PropertyField(serializedObject.FindProperty("showComponentIcons"));
@@ -107,6 +109,7 @@ namespace Alchemy.Editor
             };
         }
 
+        [SerializeField] bool expandFoldoutGroupsByDefault;
         [SerializeField] HierarchyObjectMode hierarchyObjectMode = HierarchyObjectMode.RemoveInBuild;
         [SerializeField] bool showHierarchyToggles;
         [SerializeField] bool showComponentIcons;
@@ -118,6 +121,7 @@ namespace Alchemy.Editor
         [SerializeField] Color evenRowColor = new(0f, 0f, 0f, 0.07f);
         [SerializeField] Color oddRowColor = Color.clear;
 
+        public bool ExpandFoldoutGroupsByDefault => expandFoldoutGroupsByDefault;
         public HierarchyObjectMode HierarchyObjectMode => hierarchyObjectMode;
         public bool ShowHierarchyToggles => showHierarchyToggles;
         public bool ShowComponentIcons => showComponentIcons;

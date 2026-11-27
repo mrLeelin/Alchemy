@@ -16,12 +16,28 @@ namespace Alchemy.Editor.Elements
 
     internal static class ValueDropdownGUI
     {
+        static bool IsPagedList(MemberInfo member)
+        {
+            if (member?.GetCustomAttribute<ListDrawerSettingsAttribute>()?.ShowPaging != true) return false;
+            var type = member is FieldInfo field ? field.FieldType : (member as PropertyInfo)?.PropertyType;
+            return type != null && (type.IsArray && type.GetArrayRank() == 1 ||
+                type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>));
+        }
+
+        public static bool HasValueControl(MemberInfo member) =>
+            ValueDropdownSource.GetAttribute(member) != null || EnumValueElement.IsRequested(member) || IsPagedList(member);
+
+        static bool TryGetValueControl(MemberInfo member, out ValueDropdownAttribute dropdown)
+        {
+            dropdown = ValueDropdownSource.GetAttribute(member);
+            return (dropdown != null || EnumValueElement.IsRequested(member) || IsPagedList(member)) && !member.IsDefined(typeof(DisableAlchemyEditorAttribute), true);
+        }
+
         public static bool TryCreateSerialized(SerializedProperty property, Type type, MemberInfo member, out VisualElement element)
         {
             element = null;
             member ??= property.GetFieldInfo();
-            var attribute = ValueDropdownSource.GetAttribute(member);
-            if (attribute == null || member.IsDefined(typeof(DisableAlchemyEditorAttribute), true)) return false;
+            if (!TryGetValueControl(member, out var attribute)) return false;
             var binding = new ValueDropdownBinding(property, member, type);
             element = Create(binding, attribute, ObjectNames.NicifyVariableName(property.displayName));
             return true;
@@ -30,8 +46,7 @@ namespace Alchemy.Editor.Elements
         public static bool TryCreateReflection(object target, MemberInfo member, Action beforeWrite, Action afterWrite, out VisualElement element)
         {
             element = null;
-            var attribute = ValueDropdownSource.GetAttribute(member);
-            if (attribute == null || member.IsDefined(typeof(DisableAlchemyEditorAttribute), true)) return false;
+            if (!TryGetValueControl(member, out var attribute)) return false;
             Type type;
             Func<object> read;
             Action<object> assign = null;
@@ -54,9 +69,21 @@ namespace Alchemy.Editor.Elements
             var callbacks = callback != null && target != null
                 ? Drawers.OnValueChangedDrawer.FindCallbacks(target.GetType(), callback.MethodName, type)
                 : Array.Empty<MethodInfo>();
-            var binding = new ValueDropdownBinding(target, member, type, read, assign, beforeWrite, value =>
+            // Nonserialized CLR storage cannot itself participate in Undo. A setter can, however,
+            // update Unity-serialized data on its owning object, which must be captured first.
+            var undoOwner = attribute == null || IsPagedList(member) ? target as UnityEngine.Object : null;
+            var binding = new ValueDropdownBinding(target, member, type, read, assign, () =>
+            {
+                beforeWrite?.Invoke();
+                if (undoOwner) Undo.RecordObject(undoOwner, "Change " + member.Name);
+            }, value =>
             {
                 if (target is ISerializationCallbackReceiver receiver) receiver.OnBeforeSerialize();
+                if (undoOwner)
+                {
+                    if (PrefabUtility.IsPartOfPrefabInstance(undoOwner)) PrefabUtility.RecordPrefabInstancePropertyModifications(undoOwner);
+                    EditorUtility.SetDirty(undoOwner);
+                }
                 afterWrite?.Invoke();
                 Drawers.OnValueChangedDrawer.InvokeCallbacks(target, callbacks, () => value);
             });
@@ -67,6 +94,7 @@ namespace Alchemy.Editor.Elements
         static VisualElement Create(ValueDropdownBinding binding, ValueDropdownAttribute attribute, string label)
         {
             if (binding.IsCollection) return new ValueDropdownCollectionElement(binding, attribute, label);
+            if (attribute == null) return new EnumValueElement(binding, label);
             var field = new ValueDropdownElement(binding, attribute, () => -1, label);
             binding.Track(field);
             return field;
@@ -302,6 +330,16 @@ namespace Alchemy.Editor.Elements
         readonly ListView list;
         readonly List<int> indices = new();
         readonly VisualElement footer;
+        readonly Label countLabel;
+        readonly ListDrawerSettingsAttribute drawer;
+        readonly OnListViewChangedAttribute events;
+        readonly int pageSize;
+        readonly VisualElement pager;
+        readonly Label pageNumber;
+        readonly Button previousPage, nextPage;
+        int page;
+        int previousCount = -1;
+        int PageOffset => page * pageSize;
         readonly HelpBox error;
         bool subscribed;
         bool refreshQueued;
@@ -310,14 +348,22 @@ namespace Alchemy.Editor.Elements
         {
             this.binding = binding;
             this.attribute = attribute;
-            var settings = binding.Member.GetCustomAttribute<ListViewSettingsAttribute>();
+            var settings = GUIHelper.GetListViewSettings(binding.Member);
+            drawer = settings as ListDrawerSettingsAttribute;
+            pageSize = drawer?.ShowPaging == true ? drawer.NumberOfItemsPerPage : 0;
+            events = pageSize > 0 ? binding.Member.GetCustomAttribute<OnListViewChangedAttribute>() : null;
             list = GUIHelper.CreateDefaultListView(label);
             // The items are local indices, not a bound collection, so the size field and default footer stay hidden.
             list.showBoundCollectionSize = false;
             list.showAddRemoveFooter = false;
+#if UNITY_6000_0_OR_NEWER
+            // The native commands resize itemsSource, which is a projection of the underlying collection.
+            list.allowAdd = false;
+            list.allowRemove = false;
+#endif
             GUIHelper.ApplyListViewSettings(list, settings);
             list.viewDataKey = "alchemy-value-dropdown-" + binding.Key;
-            list.virtualizationMethod = attribute.Mode == ValueDropdownMode.Replace && attribute.ListMode != ValueDropdownListMode.AddOnly
+            list.virtualizationMethod = attribute?.Mode == ValueDropdownMode.Replace && attribute.ListMode != ValueDropdownListMode.AddOnly
                 ? CollectionVirtualizationMethod.FixedHeight : CollectionVirtualizationMethod.DynamicHeight;
             list.fixedItemHeight = 24;
             list.style.maxHeight = 340;
@@ -328,37 +374,65 @@ namespace Alchemy.Editor.Elements
                 var row = (Row)element;
                 row.Index = -2;
                 row.Dropdown?.ResetBinding();
-                if (attribute.Mode != ValueDropdownMode.Replace || attribute.ListMode == ValueDropdownListMode.AddOnly)
+                if (attribute?.Mode != ValueDropdownMode.Replace || attribute.ListMode == ValueDropdownListMode.AddOnly)
                 {
                     element.Unbind();
                     row.Clear();
                     row.Dropdown = null;
                 }
             };
-            list.itemIndexChanged += (from, to) => Execute(() => binding.Move(from, to));
+            list.itemIndexChanged += (from, to) => Execute(() =>
+            {
+                binding.Move(PageOffset + from, PageOffset + to);
+                if (pageSize != 0) QueueRefresh();
+            });
             list.itemsSource = indices;
+            if (events != null)
+            {
+#if UNITY_2022_1_OR_NEWER
+                list.selectionChanged += items => NotifySelectedValues(events.OnSelectionChanged, items);
+                list.itemsChosen += items => NotifySelectedValues(events.OnItemsChosen, items);
+                list.selectedIndicesChanged += NotifySelectedIndices;
+#else
+                list.onSelectionChange += items => NotifySelectedValues(events.OnSelectionChanged, items);
+                list.onItemsChosen += items => NotifySelectedValues(events.OnItemsChosen, items);
+                list.onSelectedIndicesChange += NotifySelectedIndices;
+#endif
+            }
+            GUIHelper.ApplyListDrawerControls(list, drawer, nativeFooter: false);
+            countLabel = GUIHelper.CreateListDrawerHeader(list, drawer);
             Add(list);
-            if (settings == null || settings.ShowAddRemoveFooter)
+            if (pageSize != 0)
+            {
+                pager = new VisualElement { name = "alchemy-list-pager" };
+                pager.style.flexDirection = FlexDirection.Row;
+                pager.style.justifyContent = Justify.FlexEnd;
+                previousPage = new Button(() => SetPage(page - 1)) { text = "◀", tooltip = "Previous page" };
+                nextPage = new Button(() => SetPage(page + 1)) { text = "▶", tooltip = "Next page" };
+                pageNumber = new Label { name = "alchemy-list-page-number" };
+                pager.Add(previousPage);
+                pager.Add(pageNumber);
+                pager.Add(nextPage);
+                Add(pager);
+                if (list.Q<Foldout>() is { } foldout)
+                    foldout.RegisterValueChangedCallback(_ => RefreshPageControls(binding.Count));
+            }
+            if ((settings?.ShowAddRemoveFooter ?? true) && !(drawer?.IsReadOnly ?? false) &&
+                !(drawer is { HideAddButton: true, HideRemoveButton: true }))
             {
                 footer = new VisualElement();
                 footer.style.flexDirection = FlexDirection.Row;
-                if (attribute.ListMode != ValueDropdownListMode.ElementsOnly)
+                if (!(drawer?.HideAddButton ?? false))
                 {
-                    var add = new ValueDropdownElement(binding, attribute, () => -1, label, true);
+                    VisualElement add = attribute != null && attribute.ListMode != ValueDropdownListMode.ElementsOnly
+                        ? new ValueDropdownElement(binding, attribute, () => -1, label, true)
+                        : new Button(() => Execute(binding.AppendDefault)) { text = "+" };
                     footer.Add(add);
                 }
-                else
+                if (!(drawer?.HideRemoveButton ?? false))
                 {
-                    footer.Add(new Button(() => Execute(binding.AppendDefault)) { text = "+" });
+                    footer.Add(new Button(() => Execute(RemoveSelected)) { text = "Remove selected" });
                 }
-                footer.Add(new Button(() => Execute(() =>
-                {
-                    var selected = new List<int>(list.selectedIndices);
-                    if (selected.Count == 0) return;
-                    binding.Remove(selected.ToArray());
-                    // Selection is by index; do not let it move onto the elements that shift into place.
-                    list.ClearSelection();
-                })) { text = "Remove selected" });
                 Add(footer);
             }
             error = new HelpBox(string.Empty, HelpBoxMessageType.Error);
@@ -366,26 +440,108 @@ namespace Alchemy.Editor.Elements
             Add(error);
             RegisterCallback<AttachToPanelEvent>(_ =>
             {
-                if (!subscribed) { binding.Changed += QueueRefresh; subscribed = true; }
+                if (!subscribed)
+                {
+                    binding.Changed += OnBindingChanged;
+                    if (pageSize > 0 && binding.SerializedObject == null) Undo.undoRedoPerformed += QueueRefresh;
+                    subscribed = true;
+                }
                 Refresh();
             });
             RegisterCallback<DetachFromPanelEvent>(_ =>
             {
-                if (subscribed) { binding.Changed -= QueueRefresh; subscribed = false; }
+                if (subscribed)
+                {
+                    binding.Changed -= OnBindingChanged;
+                    if (pageSize > 0 && binding.SerializedObject == null) Undo.undoRedoPerformed -= QueueRefresh;
+                    subscribed = false;
+                }
             });
             binding.Track(this);
+            if (pageSize != 0) Refresh();
         }
 
-        public string Label { get => list.headerTitle; set => list.headerTitle = value; }
+        public string Label { get => list.headerTitle; set => GUIHelper.SetListTitle(list, value); }
+
+        void NotifySelectedIndices(IEnumerable<int> selected)
+        {
+            if (events.OnSelectedIndicesChanged == null) return;
+            var global = new List<int>();
+            foreach (int index in selected) global.Add(PageOffset + index);
+            for (int t = 0; t < binding.TargetCount; t++)
+                ReflectionHelper.Invoke(binding.Owner(t), events.OnSelectedIndicesChanged, new object[] { global });
+        }
+
+        void NotifySelectedValues(string method, IEnumerable<object> items)
+        {
+            if (method == null) return;
+            for (int t = 0; t < binding.TargetCount; t++)
+            {
+                var values = new List<object>();
+                foreach (int global in items)
+                    if (global >= 0 && global < binding.Count) values.Add(binding.Read(t, global));
+                ReflectionHelper.Invoke(binding.Owner(t), method, new object[] { values });
+            }
+        }
+
+        internal void SetPage(int index)
+        {
+            if (pageSize == 0) return;
+            list.ClearSelection();
+            page = Mathf.Clamp(index, 0, LastPage(binding.Count));
+            Refresh();
+            if (list.panel != null && indices.Count > 0) list.ScrollToItem(0);
+        }
+
+        int LastPage(int count) => Math.Max(0, count - 1) / pageSize;
+
+        void RefreshPageControls(int count)
+        {
+            int last = LastPage(count);
+            pageNumber.text = (page + 1) + " / " + (last + 1);
+            previousPage.SetEnabled(page > 0);
+            nextPage.SetEnabled(page < last);
+            pager.style.display = last > 0 && list.Q<Foldout>()?.value != false ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        internal void RemoveSelected()
+        {
+            var selected = new List<int>(list.selectedIndices);
+            if (selected.Count == 0) return;
+            for (int i = 0; i < selected.Count; i++) selected[i] += PageOffset;
+            binding.Remove(selected.ToArray());
+            // Selection is by index; do not let it move onto the elements that shift into place.
+            list.ClearSelection();
+        }
 
         void Bind(Row row, int index)
         {
+            index += PageOffset;
             row.Index = index;
-            var label = "Element " + index;
-            if (attribute.ListMode == ValueDropdownListMode.AddOnly)
+            var label = string.IsNullOrEmpty(drawer?.ListElementLabelName) ? "Element " + index :
+                GUIHelper.GetListElementLabel(binding.Read(0, index), drawer.ListElementLabelName, "Element " + index);
+            if (attribute == null || attribute.ListMode == ValueDropdownListMode.AddOnly)
             {
                 row.Clear();
-                row.Add(ValueDropdownGUI.DefaultField(binding, index, label));
+                var field = ValueDropdownGUI.DefaultField(binding, index, label);
+                if ((events?.OnItemChanged != null || !string.IsNullOrEmpty(drawer?.ListElementLabelName)) &&
+                    binding.FindProperty(index) is { } property)
+                {
+                    field.TrackPropertyValue(property, _ =>
+                    {
+                        if (row.Index != index || index >= binding.Count) return;
+                        if (!string.IsNullOrEmpty(drawer?.ListElementLabelName))
+                        {
+                            string text = GUIHelper.GetListElementLabel(binding.Read(0, index), drawer.ListElementLabelName, "Element " + index);
+                            if (field is PropertyField unityField) unityField.label = text;
+                            else if (field is AlchemyPropertyField alchemyField) alchemyField.Label = text;
+                        }
+                        if (events?.OnItemChanged != null)
+                            for (int t = 0; t < binding.TargetCount; t++)
+                                ReflectionHelper.Invoke(binding.Owner(t), events.OnItemChanged, new object[] { index, binding.Read(t, index) });
+                    });
+                }
+                row.Add(field);
             }
             else
             {
@@ -398,6 +554,15 @@ namespace Alchemy.Editor.Elements
                 row.Dropdown.Label = label;
                 row.Dropdown.Refresh();
             }
+            if (drawer?.ShowIndexLabels == true) GUIHelper.ShowListIndex(row, index);
+        }
+
+        void OnBindingChanged()
+        {
+            // Serialized rows follow their own property bindings. Rebuilding the page on each
+            // keystroke would replace the focused text field and interrupt editing.
+            if (attribute == null && binding.SerializedObject != null && binding.Count == previousCount) return;
+            QueueRefresh();
         }
 
         void QueueRefresh()
@@ -412,10 +577,21 @@ namespace Alchemy.Editor.Elements
             Execute(() =>
             {
                 var count = binding.Count;
-                if (indices.Count != count)
+                if (previousCount >= 0 && previousCount != count && events?.OnItemsSourceChanged != null)
+                    for (int t = 0; t < binding.TargetCount; t++) ReflectionHelper.Invoke(binding.Owner(t), events.OnItemsSourceChanged);
+                previousCount = count;
+                if (countLabel != null) countLabel.text = count.ToString();
+                if (pageSize != 0)
+                {
+                    page = Math.Min(page, LastPage(count));
+                    RefreshPageControls(count);
+                }
+                int visible = pageSize == 0 ? count : Math.Min(pageSize, count - PageOffset);
+                // Unity reorders this view's temporary source while dragging. Keep it independent of the stored list.
+                if (indices.Count != visible || pageSize > 0)
                 {
                     indices.Clear();
-                    for (var i = 0; i < count; i++) indices.Add(i);
+                    for (int i = 0; i < visible; i++) indices.Add(PageOffset + i);
                 }
                 list.SetEnabled(binding.CanWrite);
                 footer?.SetEnabled(binding.CanResize);

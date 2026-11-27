@@ -58,16 +58,23 @@ namespace Alchemy.Editor
         {
             var attributes = memberInfo.GetCustomAttributes();
             Elements.PrefabConditionalElement.Wrap(serializedObject, target, attributes, memberElement);
-            var hasValueDropdown = ValueDropdownSource.GetAttribute(memberInfo) != null;
+            var hasValueControl = Elements.ValueDropdownGUI.HasValueControl(memberInfo);
+            bool hasConditionDrawer = false;
             foreach (var attribute in attributes)
             {
                 // Dropdowns create their value control before decoration. Reflected callbacks are
                 // dispatched by that control rather than the SerializedProperty-only drawer.
-                if (hasValueDropdown && property == null && attribute is OnValueChangedAttribute) continue;
-                // Dropdown controls apply LabelWidth to the labels they create.
-                if (hasValueDropdown && attribute is LabelWidthAttribute) continue;
+                if (hasValueControl && property == null && attribute is OnValueChangedAttribute) continue;
+                // Dropdown and enum controls apply LabelWidth to the labels they create.
+                if (hasValueControl && attribute is LabelWidthAttribute) continue;
                 var processorType = GetAttributeDrawerType(attribute.GetType());
                 if (processorType == null) continue;
+                // Conditions share a target: one drawer combines all restrictions before changing its state.
+                if (typeof(Drawers.MemberConditionDrawer).IsAssignableFrom(processorType))
+                {
+                    if (hasConditionDrawer) continue;
+                    hasConditionDrawer = true;
+                }
 
                 var processor = (AlchemyAttributeDrawer)Activator.CreateInstance(processorType);
                 processor.serializedObject = serializedObject;

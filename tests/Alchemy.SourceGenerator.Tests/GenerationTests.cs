@@ -37,6 +37,13 @@ public class GenerationTests
     }
 
     [Test]
+    public async Task Sealed_dictionary_owner_can_omit_optional_callbacks()
+    {
+        var result = GeneratorUtils.Run(Simple.Replace("public partial class Sample", "public sealed partial class Sample"));
+        await Assert.That(result.DescribeCompilationErrors()).IsEqualTo("<none>");
+    }
+
+    [Test]
     public async Task Hint_name_is_the_fully_qualified_type_name()
     {
         var result = GeneratorUtils.Run(Simple);

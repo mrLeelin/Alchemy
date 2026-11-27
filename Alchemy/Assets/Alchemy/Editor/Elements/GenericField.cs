@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -15,9 +16,14 @@ namespace Alchemy.Editor.Elements
     public sealed class GenericField : VisualElement
     {
         const string CreateButtonText = "Create...";
+        readonly MemberInfo member;
 
         public GenericField(object obj, Type type, string label, bool isDelayed = false)
+            : this(obj, type, label, isDelayed, null) { }
+
+        internal GenericField(object obj, Type type, string label, bool isDelayed, MemberInfo member)
         {
+            this.member = member;
             Build(obj, type, label, isDelayed);
             GUIHelper.ScheduleAdjustLabelWidth(this);
         }
@@ -273,7 +279,7 @@ namespace Alchemy.Editor.Elements
             }
             else if (typeof(IList).IsAssignableFrom(type))
             {
-                var field = new ListField((IList)obj, label);
+                var field = new ListField((IList)obj, label, GUIHelper.GetListViewSettings(member));
                 field.OnValueChanged += x => OnValueChanged?.Invoke(x);
                 Add(field);
             }

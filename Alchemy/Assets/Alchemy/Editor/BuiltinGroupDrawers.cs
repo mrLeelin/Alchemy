@@ -10,6 +10,23 @@ using UnityEngine.UIElements;
 
 namespace Alchemy.Editor.Drawers
 {
+    internal static class InspectorGroupStyle
+    {
+        static StyleSheet styleSheet;
+
+        internal static void Apply(VisualElement root)
+        {
+            if (styleSheet == null)
+            {
+                string path = AssetDatabase.GUIDToAssetPath("11a0970d5fa047ff817aad4ce7248e6c");
+                styleSheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(path);
+            }
+            if (styleSheet != null) root.styleSheets.Add(styleSheet);
+            root.AddToClassList("alchemy-inspector-group");
+            root.AddToClassList(EditorGUIUtility.isProSkin ? "alchemy-inspector-group--dark" : "alchemy-inspector-group--light");
+        }
+    }
+
     [CustomGroupDrawer(typeof(GroupAttribute))]
     public sealed class GroupDrawer : AlchemyGroupDrawer
     {
@@ -28,33 +45,101 @@ namespace Alchemy.Editor.Drawers
         }
     }
 
-    [CustomGroupDrawer(typeof(BoxGroupAttribute))]
-    public sealed class BoxGroupDrawer : AlchemyGroupDrawer
+    [CustomGroupDrawer(typeof(ButtonGroupAttribute))]
+    public sealed class ButtonGroupDrawer : AlchemyGroupDrawer
+    {
+        public override VisualElement CreateRootElement(string label) =>
+            new VisualElement { style = { flexDirection = FlexDirection.Row } };
+    }
+
+    [CustomGroupDrawer(typeof(TitleGroupAttribute))]
+    public sealed class TitleGroupDrawer : AlchemyGroupDrawer
     {
         public override VisualElement CreateRootElement(string label)
         {
-            var helpBox = new HelpBox()
+            var root = new VisualElement();
+            var title = new Label(label);
+            title.style.unityFontStyleAndWeight = FontStyle.Bold;
+            title.style.borderBottomWidth = 1;
+            title.style.borderBottomColor = new Color(0.5f, 0.5f, 0.5f, 0.45f);
+            title.style.marginTop = 10;
+            title.style.marginBottom = 3;
+            root.Add(title);
+            return root;
+        }
+    }
+
+    [CustomGroupDrawer(typeof(VerticalGroupAttribute))]
+    public sealed class VerticalGroupDrawer : AlchemyGroupDrawer
+    {
+        public override VisualElement CreateRootElement(string label) =>
+            new VisualElement { style = { width = Length.Percent(100), minWidth = 0 } };
+    }
+
+    [CustomGroupDrawer(typeof(BoxGroupAttribute))]
+    public sealed class BoxGroupDrawer : AlchemyGroupDrawer
+    {
+        bool showLabel = true;
+        bool centerLabel;
+        string labelOverride;
+
+        internal override void RegisterDeclaration(PropertyGroupAttribute declaration)
+        {
+            if (declaration is not BoxGroupAttribute box) return;
+            showLabel &= box.ShowLabel;
+            centerLabel |= box.CenterLabel;
+            labelOverride ??= box.LabelText;
+        }
+
+        public override VisualElement CreateRootElement(string label) => CreateRootElement(label, null, null);
+
+        internal override VisualElement CreateRootElement(string label, object target, Func<object> getCurrentTarget)
+        {
+            var root = new VisualElement();
+            InspectorGroupStyle.Apply(root);
+            root.AddToClassList("alchemy-inspector-box-group");
+            string title = labelOverride ?? label;
+            if (showLabel && !string.IsNullOrEmpty(title))
             {
-                text = label,
-                style = {
-                    flexDirection = FlexDirection.Column,
-                    width = Length.Percent(100f),
-                    marginTop = 3f,
-                    paddingBottom = 3f,
-                    paddingRight = 3f,
-                    paddingLeft = 3f,
+                var header = new Label(title);
+                header.AddToClassList("alchemy-inspector-group__header");
+                if (centerLabel) header.style.unityTextAlign = TextAnchor.MiddleCenter;
+                root.Add(header);
+                if (target != null && title.StartsWith("$", StringComparison.Ordinal))
+                    BindTitle(header, title, getCurrentTarget ?? (() => target), target.GetType());
+            }
+            return root;
+        }
+
+        static void BindTitle(Label header, string expression, Func<object> getCurrentTarget, Type targetType)
+        {
+            string name = expression.Substring(1);
+            var getter = ReflectionHelper.GetNamedValueGetter(targetType, name);
+            if (getter == null)
+            {
+                header.tooltip = $"Cannot read group title '{name}' on {targetType.Name}.";
+                return;
+            }
+
+            void RefreshTitle()
+            {
+                try
+                {
+                    var owner = getCurrentTarget();
+                    var value = owner == null ? null : getter(owner);
+                    header.text = value == null || value is UnityEngine.Object obj && obj == null ? "Null" : value.ToString();
+                    header.tooltip = null;
                 }
-            };
+                catch (Exception exception)
+                {
+                    header.text = expression;
+                    header.tooltip = exception.GetBaseException().Message;
+                }
+            }
 
-            var labelElement = helpBox.Q<Label>();
-            labelElement.style.top = 2f;
-            labelElement.style.left = 2f;
-            labelElement.style.fontSize = 12f;
-            labelElement.style.minHeight = EditorGUIUtility.singleLineHeight;
-            labelElement.style.unityFontStyleAndWeight = FontStyle.Bold;
-            labelElement.style.alignSelf = Align.Stretch;
-
-            return helpBox;
+            RefreshTitle();
+            // Property- and method-based titles can change independently of serialized fields.
+            header.schedule.Execute(RefreshTitle).Every(150);
         }
     }
 
@@ -151,19 +236,25 @@ namespace Alchemy.Editor.Drawers
     [CustomGroupDrawer(typeof(FoldoutGroupAttribute))]
     public sealed class FoldoutGroupDrawer : AlchemyGroupDrawer
     {
+        bool? initialExpanded;
+
+        internal override void RegisterDeclaration(PropertyGroupAttribute declaration)
+        {
+            if (declaration is FoldoutGroupAttribute foldout && foldout.HasDefinedExpanded)
+                initialExpanded ??= foldout.Expanded;
+        }
+
         public override VisualElement CreateRootElement(string label)
         {
             var configKey = UniqueId + "_FoldoutGroup";
-            bool.TryParse(EditorUserSettings.GetConfigValue(configKey), out var result);
-
-            var foldout = new Foldout()
-            {
-                style = {
-                    width = Length.Percent(100f)
-                },
-                text = label,
-                value = result
-            };
+            var foldout = new Foldout { text = label };
+            bool expanded = bool.TryParse(EditorUserSettings.GetConfigValue(configKey), out var saved)
+                ? saved
+                : initialExpanded ?? AlchemySettings.GetOrCreateSettings().ExpandFoldoutGroupsByDefault;
+            foldout.SetValueWithoutNotify(expanded);
+            InspectorGroupStyle.Apply(foldout);
+            foldout.Q<Toggle>().AddToClassList("alchemy-inspector-group__header");
+            foldout.contentContainer.AddToClassList("alchemy-inspector-group__content");
 
             foldout.RegisterValueChangedCallback(x =>
             {

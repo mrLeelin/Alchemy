@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Alchemy.Inspector;
 using UnityEngine;
 using UnityEngine.Assertions;
 using UnityEngine.UIElements;
@@ -17,9 +18,9 @@ namespace Alchemy.Editor.Elements
             public int index;
         }
 
-        const string ItemClassName = "unity-list-view__item";
+        public ListField(IList target, string label) : this(target, label, null) { }
 
-        public ListField(IList target, string label)
+        internal ListField(IList target, string label, ListViewSettingsAttribute settings)
         {
             Assert.IsNotNull(target);
             if (target is Array array)
@@ -36,6 +37,16 @@ namespace Alchemy.Editor.Elements
             }
 
             listView = GUIHelper.CreateDefaultListView(label);
+            var drawer = settings as ListDrawerSettingsAttribute;
+            if (settings != null)
+            {
+                GUIHelper.ApplyListViewSettings(listView, settings);
+                listView.showAddRemoveFooter = settings.ShowAddRemoveFooter;
+                listView.showBoundCollectionSize = drawer == null && settings.ShowFoldoutHeader && settings.ShowBoundCollectionSize;
+            }
+            GUIHelper.ApplyListDrawerControls(listView, drawer, nativeFooter: true);
+            countLabel = GUIHelper.CreateListDrawerHeader(listView, drawer);
+            if (countLabel != null) countLabel.text = list.Count.ToString();
             listView.makeItem = () => new Item();
             listView.bindItem = (element, index) =>
             {
@@ -44,16 +55,18 @@ namespace Alchemy.Editor.Elements
                 var value = list[index];
                 var listType = list.GetType();
                 var valueType = value != null ? value.GetType() : listType.IsGenericType ? listType.GenericTypeArguments[0] : typeof(object);
-                var fieldElement = new GenericField(value, valueType, label);
+                var elementLabel = GUIHelper.GetListElementLabel(value, drawer?.ListElementLabelName, "Element " + index);
+                var fieldElement = new GenericField(value, valueType, elementLabel);
                 element.Add(fieldElement);
-                var labelElement = fieldElement.Q<Label>();
-                if (labelElement != null) labelElement.text = "Element " + index;
+                if (drawer?.ShowIndexLabels == true) GUIHelper.ShowListIndex(element, index);
 
                 fieldElement.OnValueChanged += x =>
                 {
                     var itemIndex = ((Item)element).index;
                     list[itemIndex] = x;
                     NotifyOnElementChanged(itemIndex, x);
+                    if (!string.IsNullOrEmpty(drawer?.ListElementLabelName))
+                        listView.RefreshItem(itemIndex);
                 };
             };
             listView.unbindItem = (element, index) =>
@@ -63,8 +76,6 @@ namespace Alchemy.Editor.Elements
             listView.itemsSource = list;
             listView.itemIndexChanged += (prevIndex, index) =>
             {
-                var item = listView.Query<VisualElement>(className: ItemClassName).AtIndex(index).Q<Item>();
-                item.index = index;
                 NotifyOnValueChanged();
             };
             listView.itemsAdded += indexes => NotifyOnValueChanged();
@@ -74,12 +85,14 @@ namespace Alchemy.Editor.Elements
                 else NotifyOnItemsRemoved(indexes);
             };
 
-            listView.Q<Label>().style.unityFontStyleAndWeight = FontStyle.Bold;
+            var title = listView.Q<Foldout>()?.Q<Label>();
+            if (title != null) title.style.unityFontStyleAndWeight = FontStyle.Bold;
             Add(listView);
         }
 
         readonly IList list;
         readonly ListView listView;
+        readonly Label countLabel;
         readonly Type arrayElementType;
         Array array;
 
@@ -106,6 +119,7 @@ namespace Alchemy.Editor.Elements
 
         void NotifyOnValueChanged()
         {
+            if (countLabel != null) countLabel.text = list.Count.ToString();
             if (arrayElementType == null)
             {
                 OnValueChanged?.Invoke(list);
@@ -124,6 +138,7 @@ namespace Alchemy.Editor.Elements
         {
             var removedIndexes = new HashSet<int>(indexes);
             array = Array.CreateInstance(arrayElementType, list.Count - removedIndexes.Count);
+            if (countLabel != null) countLabel.text = array.Length.ToString();
             var destinationIndex = 0;
             for (var i = 0; i < list.Count; i++)
             {

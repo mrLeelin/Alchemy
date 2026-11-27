@@ -213,12 +213,12 @@ catch (global::System.Exception ex)
         void global::UnityEngine.ISerializationCallbackReceiver.OnAfterDeserialize()
         {{
             __AlchemyOnAfterDeserialize();
-            if (this is global::Alchemy.Serialization.IAlchemySerializationCallbackReceiver receiver) receiver.OnAfterDeserialize();
+            if ((object)this is global::Alchemy.Serialization.IAlchemySerializationCallbackReceiver receiver) receiver.OnAfterDeserialize();
         }}
 
         void global::UnityEngine.ISerializationCallbackReceiver.OnBeforeSerialize()
         {{
-            if (this is global::Alchemy.Serialization.IAlchemySerializationCallbackReceiver receiver) receiver.OnBeforeSerialize();
+            if ((object)this is global::Alchemy.Serialization.IAlchemySerializationCallbackReceiver receiver) receiver.OnBeforeSerialize();
             __AlchemyOnBeforeSerialize();
         }}
         

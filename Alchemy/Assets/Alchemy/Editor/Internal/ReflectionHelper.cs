@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
+using Alchemy.Inspector;
 
 namespace Alchemy.Editor
 {
@@ -223,13 +224,79 @@ namespace Alchemy.Editor
             return enumerator.Current;
         }
 
-        public static bool GetValueBool(object target, string name)
+        static readonly Dictionary<(Type, string), Func<object, object>> namedValueGetters = new();
+
+        internal static Func<object, object> GetNamedValueGetter(Type type, string name)
         {
-            if (GetValue(target, name) is bool cond)
+            var key = (type, name);
+            if (!namedValueGetters.TryGetValue(key, out var getter))
+                namedValueGetters[key] = getter = FindNamedValueGetter(type, name);
+            return getter;
+        }
+
+        internal static bool TryEvaluateCondition(object owner, MemberConditionAttribute condition, out bool matches, out string error)
+        {
+            matches = false;
+            string name = condition.Condition;
+            if (owner == null || string.IsNullOrEmpty(name) || name.StartsWith("@", StringComparison.Ordinal))
             {
-                return cond;
+                error = $"Condition '{name}' requires a named field, readable property or parameterless method.";
+                return false;
             }
-            return false;
+
+            var getter = GetNamedValueGetter(owner.GetType(), name);
+            if (getter == null)
+            {
+                error = $"Cannot read condition '{name}' on {owner.GetType().Name}.";
+                return false;
+            }
+
+            object value;
+            try
+            {
+                value = getter(owner);
+            }
+            catch (Exception exception)
+            {
+                error = $"Condition '{name}' threw {exception.GetType().Name}: {exception.Message}";
+                return false;
+            }
+
+            // Destroyed Unity objects have the same Inspector semantics as a missing reference.
+            if (value is UnityEngine.Object unityObject && unityObject == null) value = null;
+            if (condition.HasComparisonValue) matches = Equals(value, condition.Value);
+            else if (value is bool boolean) matches = boolean;
+            else if (value == null || !value.GetType().IsValueType) matches = value != null;
+            else
+            {
+                error = $"Condition '{name}' returns {value.GetType().Name}. Supply a comparison value or use a Boolean member.";
+                return false;
+            }
+
+            error = null;
+            return true;
+        }
+
+        static Func<object, object> FindNamedValueGetter(Type type, string name)
+        {
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+            foreach (Type current in EnumerateTypeHierarchy(type))
+            {
+                var members = current.GetMember(name, flags);
+                foreach (var member in members)
+                {
+                    switch (member)
+                    {
+                        case FieldInfo field:
+                            return CreateGetter(field);
+                        case PropertyInfo property when property.GetGetMethod(true) != null && property.GetIndexParameters().Length == 0 && !property.PropertyType.IsByRef:
+                            return CreateGetter(property);
+                        case MethodInfo method when !method.ContainsGenericParameters && method.GetParameters().Length == 0 && method.ReturnType != typeof(void) && !method.ReturnType.IsByRef:
+                            return CreateGetter(method);
+                    }
+                }
+            }
+            return null;
         }
 
         public static MemberInfo[] GetMembers(Type type, BindingFlags bindingAttr = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static, bool includingBaseNonPublic = false)
