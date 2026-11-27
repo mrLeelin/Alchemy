@@ -35,7 +35,21 @@ namespace Alchemy.Tests.EditorUI.EditMode
                 "Essentials", "Buttons", "Collections", "Conditionals", "Groups", "Numbers",
                 "Type Specifics", "Validation", "Misc", "Meta", "Unity", "Debug", "Alchemy"
             }));
-            Assert.That(groups.Where(group => group.Key != "Alchemy").Sum(group => group.Count()), Is.EqualTo(131));
+            var reference = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(
+                UnityEditor.AssetDatabase.GUIDToAssetPath("79b6138bf81741128daf923fef15bfd5"));
+            Assert.That(reference, Is.Not.Null, "Missing the reference menu captured from Odin.");
+            var rows = reference.text.Split(new[] { '\r', '\n' }, System.StringSplitOptions.RemoveEmptyEntries)
+                .Select(line => line.Split('\t')).ToArray();
+            var actual = groups.Where(group => group.Key != "Alchemy")
+                .SelectMany(group => group.Select(page => group.Key + "/" + page.Name));
+            Assert.That(actual, Is.EqualTo(rows.Select(row => row[0])));
+            var pagesByName = pages.ToDictionary(page => page.Name);
+            foreach (var row in rows)
+            {
+                var page = pagesByName[row[0].Split('/')[1]];
+                var tabs = Enumerable.Range(0, page.Examples.Length).Select(page.TabTitle).ToArray();
+                Assert.That(tabs.Take(row.Length - 1), Is.EqualTo(row.Skip(1)), row[0]);
+            }
             var layout = groups.Single(group => group.Key == "Groups");
             var buttons = groups.Single(group => group.Key == "Buttons");
             Assert.That(layout.Single(page => page.Name == "Button Group"),

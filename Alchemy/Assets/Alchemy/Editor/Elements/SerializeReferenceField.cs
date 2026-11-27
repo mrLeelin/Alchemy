@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.Reflection;
+using Alchemy.Inspector;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEditor.UIElements;
@@ -29,6 +31,8 @@ namespace Alchemy.Editor.Elements
             foldout.BindProperty(property);
             Add(foldout);
 
+            var fieldInfo = property.GetFieldInfo();
+            var settings = fieldInfo?.GetCustomAttribute<PolymorphicDrawerSettingsAttribute>();
             buttonContainer = new IMGUIContainer(() =>
             {
                 var position = EditorGUILayout.GetControlRect();
@@ -46,7 +50,7 @@ namespace Alchemy.Editor.Elements
                         if (property.serializedObject == null) return;
 
                         buttonLabel.text = (property.managedReferenceValue == null ? "Null" : property.managedReferenceValue.GetType().Name) +
-                            $" ({property.GetManagedReferenceFieldTypeName()})";
+                            (settings?.ShowBaseType != false ? $" ({property.GetManagedReferenceFieldTypeName()})" : "");
                     }
                 }
                 catch (InvalidOperationException)
@@ -60,13 +64,22 @@ namespace Alchemy.Editor.Elements
                     return;
                 }
 
+                using var disabled = new EditorGUI.DisabledScope(settings?.ReadOnlyIfNotNullReference == true && property.managedReferenceValue != null);
                 if (GUI.Button(dropdownRect, buttonLabel, EditorStyles.objectField))
                 {
                     const int MaxTypePopupLineCount = 13;
 
                     var baseType = property.GetManagedReferenceFieldType();
+                    System.Collections.Generic.IEnumerable<Type> types = TypeCache.GetTypesDerivedFrom(baseType).Append(baseType);
+                    if (property.GetAttribute<Alchemy.Inspector.TypeFilterAttribute>() is { } filter)
+                    {
+                        var owner = property.GetDeclaredObject();
+                        var getter = owner == null ? null : ReflectionHelper.GetNamedValueGetter(owner.GetType(), filter.FilterGetter?.TrimStart('$') ?? "");
+                        types = getter?.Invoke(owner) is System.Collections.IEnumerable list
+                            ? list.OfType<Type>().Where(baseType.IsAssignableFrom).Distinct() : Enumerable.Empty<Type>();
+                    }
                     SerializeReferenceDropdown dropdown = new(
-                        TypeCache.GetTypesDerivedFrom(baseType).Append(baseType).Where(t =>
+                        types.Where(t =>
                             (t.IsPublic || t.IsNestedPublic) &&
                             !t.IsAbstract &&
                             !t.IsGenericType &&
@@ -136,6 +149,8 @@ namespace Alchemy.Editor.Elements
             buttonContainer.style.top = EditorGUIUtility.standardVerticalSpacing * 0.5f;
             buttonContainer.style.right = 0f;
             Add(buttonContainer);
+            if (fieldInfo?.IsDefined(typeof(HideReferenceObjectPickerAttribute), true) == true)
+                buttonContainer.style.display = DisplayStyle.None;
 
             Rebuild(property);
         }
@@ -155,12 +170,42 @@ namespace Alchemy.Editor.Elements
                 var helpbox = new HelpBox("No type assigned.", HelpBoxMessageType.Info);
                 foldout.Add(helpbox);
             }
+            else if (DuplicatePath(property) is string path)
+            {
+                foldout.Add(new Label("Reference to " + path));
+            }
             else
             {
                 InspectorHelper.BuildElements(property.serializedObject, foldout, property.managedReferenceValue, x => property.FindPropertyRelative(x));
             }
 
             this.Bind(property.serializedObject);
+        }
+
+        static string DuplicatePath(SerializedProperty property)
+        {
+            string current = property.propertyPath;
+            long id = property.managedReferenceId;
+            // An ancestor is a cycle even when duplicate sibling boxes are suppressed.
+            for (int dot = current.LastIndexOf('.'); dot >= 0; dot = current.LastIndexOf('.', dot - 1))
+            {
+                using var ancestor = property.serializedObject.FindProperty(current.Substring(0, dot));
+                if (ancestor?.propertyType == SerializedPropertyType.ManagedReference && ancestor.managedReferenceId == id)
+                    return ancestor.propertyPath;
+            }
+            if (property.serializedObject.isEditingMultipleObjects ||
+                property.GetFieldInfo()?.IsDefined(typeof(Alchemy.Inspector.HideDuplicateReferenceBoxAttribute), true) == true)
+                return null;
+            using var iterator = property.serializedObject.GetIterator();
+            bool descend = true;
+            while (iterator.NextVisible(descend))
+            {
+                if (iterator.propertyPath == current) break;
+                if (iterator.propertyType == SerializedPropertyType.ManagedReference && iterator.managedReferenceId == id)
+                    return iterator.propertyPath;
+                descend = current.StartsWith(iterator.propertyPath + ".", StringComparison.Ordinal);
+            }
+            return null;
         }
     }
 }

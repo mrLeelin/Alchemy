@@ -39,7 +39,17 @@ namespace Alchemy.Inspector
     /// </summary>
     /// <alchemy-attr-category>General</alchemy-attr-category>
     [AttributeUsage(AttributeTargets.Method)]
-    public sealed class ButtonAttribute : Attribute { }
+    public sealed class ButtonAttribute : Attribute
+    {
+        public ButtonAttribute() { }
+        public ButtonAttribute(string name) => Name = name;
+        public ButtonAttribute(int buttonSize) => ButtonHeight = buttonSize;
+        public ButtonAttribute(string name, int buttonSize) : this(name) => ButtonHeight = buttonSize;
+        public string Name { get; set; }
+        public int ButtonHeight { get; set; }
+        /// <summary>Name of a Unity Editor icon to display on the button.</summary>
+        public string Icon { get; set; }
+    }
 
     /// <summary>
     /// Displays nonserialized fields and properties in the Inspector. Writable members can be edited, but their values are not serialized or persisted.
@@ -60,7 +70,25 @@ namespace Alchemy.Inspector
     /// </summary>
     /// <alchemy-attr-category>General</alchemy-attr-category>
     [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property)]
-    public sealed class InlineEditorAttribute : Attribute { }
+    public sealed class InlineEditorAttribute : Attribute
+    {
+        public InlineEditorAttribute(InlineEditorModes mode = InlineEditorModes.GUIOnly)
+        {
+            DrawGUI = mode != InlineEditorModes.SmallPreview && mode != InlineEditorModes.LargePreview;
+            DrawHeader = mode == InlineEditorModes.GUIAndHeader || mode == InlineEditorModes.FullEditor;
+            DrawPreview = mode != InlineEditorModes.GUIOnly && mode != InlineEditorModes.GUIAndHeader;
+            PreviewHeight = mode == InlineEditorModes.LargePreview ? 160 : 64;
+        }
+        public InlineEditorAttribute(InlineEditorObjectFieldModes objectFieldMode) : this() => ObjectFieldMode = objectFieldMode;
+
+        public bool DrawGUI, DrawHeader, DrawPreview;
+        public float PreviewHeight;
+        public bool Expanded;
+        public InlineEditorObjectFieldModes ObjectFieldMode = InlineEditorObjectFieldModes.Foldout;
+    }
+
+    public enum InlineEditorModes { GUIOnly, GUIAndHeader, GUIAndPreview, SmallPreview, LargePreview, FullEditor }
+    public enum InlineEditorObjectFieldModes { Boxed, Foldout, Hidden, CompletelyHidden }
 
     /// <summary>
     /// Adds an indent to the field in the Inspector.
@@ -365,7 +393,7 @@ namespace Alchemy.Inspector
     /// </remarks>
     /// <alchemy-attr-category>Validation</alchemy-attr-category>
     [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property)]
-    public sealed class RequiredInAttribute : Attribute
+    public class RequiredInAttribute : Attribute
     {
         public RequiredInAttribute(PrefabKind prefabKind)
         {
@@ -388,6 +416,8 @@ namespace Alchemy.Inspector
         /// Text to display in the error.
         /// </summary>
         public string Message { get; }
+
+        public HelpBoxMessageType MessageType { get; set; } = HelpBoxMessageType.Error;
     }
 
     /// <summary>
@@ -408,6 +438,11 @@ namespace Alchemy.Inspector
             Condition = condition;
             Message = message;
         }
+
+        public ValidateInputAttribute(string condition, string message, InfoMessageType messageType) : this(condition, message)
+            => MessageType = messageType;
+
+        public InfoMessageType MessageType = InfoMessageType.Error;
 
         /// <summary>
         /// The name of the field, property, or method used to evaluate the condition.
@@ -526,6 +561,20 @@ namespace Alchemy.Inspector
             TitleText = titleText;
             SubtitleText = subtitle;
         }
+
+        public TitleAttribute(string title, string subtitle = null, TitleAlignments titleAlignment = TitleAlignments.Left,
+            bool horizontalLine = true, bool bold = true)
+        {
+            TitleText = title;
+            SubtitleText = subtitle;
+            TitleAlignment = titleAlignment;
+            HorizontalLine = horizontalLine;
+            Bold = bold;
+        }
+
+        public TitleAlignments TitleAlignment;
+        public bool HorizontalLine = true;
+        public bool Bold = true;
 
 
         /// <summary>

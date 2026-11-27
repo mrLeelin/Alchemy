@@ -65,6 +65,7 @@ namespace Alchemy.Editor.Examples
                 bool serialized = type.GetCustomAttributes(false).Any(a => a.GetType().FullName == "Alchemy.Serialization.AlchemySerializeAttribute");
                 if (serialized && !imports.Contains("using Alchemy.Serialization;")) imports += "\nusing Alchemy.Serialization;";
                 string attributes = type.IsDefined(typeof(Alchemy.Inspector.HideScriptFieldAttribute), true) ? "[Alchemy.Inspector.HideScriptField]\n" : "";
+                if (type.IsDefined(typeof(Alchemy.Inspector.SearchableAttribute), true)) attributes += "[Alchemy.Inspector.Searchable]\n";
                 if (serialized) attributes += "[Alchemy.Serialization.AlchemySerialize]\n";
                 result = new ExampleSource(type, body, imports, attributes, serialized);
                 return true;

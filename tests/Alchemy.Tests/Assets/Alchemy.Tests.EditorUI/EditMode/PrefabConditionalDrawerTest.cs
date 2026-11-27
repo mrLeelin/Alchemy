@@ -22,6 +22,27 @@ namespace Alchemy.Tests.EditorUI.EditMode
 
         [TestCase(PrefabKind.NonPrefabInstance)]
         [TestCase(PrefabKind.Regular)]
+        [TestCase(PrefabKind.InstanceInScene)]
+        public void NamedPrefabConditionsUseTheSameInspectorContext(PrefabKind kind)
+        {
+            using var serialized = new SerializedObject(CreateTarget(kind));
+            bool isAsset = (PrefabKind.PrefabAsset & kind) != 0;
+            bool isInstance = (PrefabKind.PrefabInstance & kind) != 0;
+            bool isPrefab = isAsset || isInstance;
+            AssertState(Wrap(serialized, new HideInPrefabAssetsAttribute()), !isAsset, true);
+            AssertState(Wrap(serialized, new HideInPrefabInstancesAttribute()), !isInstance, true);
+            AssertState(Wrap(serialized, new HideInPrefabsAttribute()), !isPrefab, true);
+            AssertState(Wrap(serialized, new HideInNonPrefabsAttribute()), isPrefab, true);
+            AssertState(Wrap(serialized, new DisableInPrefabAssetsAttribute()), true, !isAsset);
+            AssertState(Wrap(serialized, new DisableInPrefabInstancesAttribute()), true, !isInstance);
+            AssertState(Wrap(serialized, new DisableInPrefabsAttribute()), true, !isPrefab);
+            AssertState(Wrap(serialized, new DisableInNonPrefabsAttribute()), true, isPrefab);
+            Assert.That(new RequiredInPrefabAssetsAttribute().PrefabKind, Is.EqualTo(PrefabKind.PrefabAsset));
+            Assert.That(new RequiredInPrefabInstancesAttribute().PrefabKind, Is.EqualTo(PrefabKind.PrefabInstance));
+        }
+
+        [TestCase(PrefabKind.NonPrefabInstance)]
+        [TestCase(PrefabKind.Regular)]
         [TestCase(PrefabKind.Variant)]
         [TestCase(PrefabKind.InstanceInScene)]
         [TestCase(PrefabKind.InstanceInPrefab)]

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Reflection;
 using Alchemy.Inspector;
 using UnityEngine.UIElements;
@@ -42,7 +43,7 @@ namespace Alchemy.Editor.Elements
                     }
                     else
                     {
-                        child.VisualElement = child.Drawer.CreateRootElement(child.Name);
+                        child.VisualElement = child.Drawer.CreateBoundRoot(child.Name, obj, () => obj, null, null, () => onValueChanged?.Invoke(obj));
                         node.VisualElement.Add(child.VisualElement);
                     }
 
@@ -50,11 +51,13 @@ namespace Alchemy.Editor.Elements
                     continue;
                 }
 
+                if (node.Drawer is Drawers.ToggleGroupDrawer && member.Name == node.Name) continue;
                 var element = new ReflectionField(obj, member);
                 element.style.width = Length.Percent(100f);
                 element.OnValueChanged += _ => onValueChanged?.Invoke(obj);
 
-                var e = node.Drawer?.GetGroupElement(member.GetCustomAttribute<PropertyGroupAttribute>());
+                var group = member.GetCustomAttributes<PropertyGroupAttribute>().OrderBy(a => a.GroupPath.Count(c => c == '/')).LastOrDefault();
+                var e = node.Drawer?.GetGroupElement(group);
                 if (e == null) node.VisualElement.Add(element);
                 else e.Add(element);
                 AlchemyAttributeDrawer.ExecutePropertyDrawers(null, null, obj, member, element);

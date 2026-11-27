@@ -18,6 +18,25 @@ namespace Alchemy.Editor.Elements
         internal AlchemyPropertyField(SerializedProperty property, Type type, bool isArrayElement, bool ignoreValueDropdown, MemberInfo memberInfo = null)
         {
             var labelText = ObjectNames.NicifyVariableName(property.displayName);
+            if (!isArrayElement && property.propertyType == SerializedPropertyType.String &&
+                memberInfo?.IsDefined(typeof(UnityEngine.RangeAttribute), true) == true &&
+                memberInfo.IsDefined(typeof(SuppressInvalidAttributeErrorAttribute), true))
+            {
+                var text = new TextField(labelText);
+                text.BindProperty(property);
+                element = text;
+                Add(text);
+                return;
+            }
+
+            if (!isArrayElement && property.isArray && type != typeof(string) &&
+                (memberInfo ?? property.GetFieldInfo())?.GetCustomAttribute<Alchemy.Inspector.TableListAttribute>() is { } table &&
+                (type.IsArray || type.IsGenericType && type.GetGenericArguments().Length == 1))
+            {
+                element = new TableListField(property, type, table);
+                Add(element);
+                return;
+            }
 
             if (!isArrayElement && DictionaryDrawerGUI.TryCreateSerialized(property, type, memberInfo, out var dictionary))
             {
@@ -60,7 +79,26 @@ namespace Alchemy.Editor.Elements
                     }
                     else if (property.isArray)
                     {
-                        element = new PropertyListView(property);
+                        var search = !isArrayElement ? (memberInfo ?? property.GetFieldInfo())?.GetCustomAttribute<Alchemy.Inspector.SearchableAttribute>() : null;
+                        element = search == null ? new PropertyListView(property) :
+                            new SearchableList(property, type.IsArray ? type.GetElementType() : type.GetGenericArguments()[0], search);
+                    }
+                    else if ((memberInfo?.GetCustomAttribute<InlinePropertyAttribute>() ?? targetType.GetCustomAttribute<InlinePropertyAttribute>()) is { } inline)
+                    {
+                        var row = new VisualElement { style = { flexDirection = FlexDirection.Row } };
+                        row.Add(new Label(labelText));
+                        var fields = new VisualElement { style = { flexDirection = FlexDirection.Row, flexGrow = 1, minWidth = 0 } };
+                        row.Add(fields);
+                        object CurrentTarget() => property.GetValue<object>();
+                        InspectorHelper.BuildElements(property.serializedObject, fields, CurrentTarget(), name => property.FindPropertyRelative(name), CurrentTarget);
+                        foreach (var child in fields.Children())
+                        {
+                            child.style.width = 0;
+                            child.style.minWidth = 0;
+                            child.style.flexGrow = 1;
+                            if (inline.LabelWidth > 0) GUIHelper.ScheduleSetLabelWidth(child, inline.LabelWidth);
+                        }
+                        element = row;
                     }
                     else if (targetType.TryGetCustomAttribute<PropertyGroupAttribute>(out var groupAttribute)) // custom group
                     {
@@ -80,7 +118,8 @@ namespace Alchemy.Editor.Elements
                         var clickable = InternalAPIHelper.GetClickable(foldout.Q<Toggle>());
                         InternalAPIHelper.SetAcceptClicksIfDisabled(clickable, true);
                         object CurrentTarget() => property.GetValue<object>();
-                        InspectorHelper.BuildElements(property.serializedObject, foldout, CurrentTarget(), name => property.FindPropertyRelative(name), CurrentTarget);
+                        var search = !isArrayElement ? (memberInfo ?? property.GetFieldInfo())?.GetCustomAttribute<Alchemy.Inspector.SearchableAttribute>() : null;
+                        InspectorHelper.BuildElements(property.serializedObject, foldout, CurrentTarget(), name => property.FindPropertyRelative(name), CurrentTarget, search);
                         foldout.BindProperty(property);
                         element = foldout;
                     }

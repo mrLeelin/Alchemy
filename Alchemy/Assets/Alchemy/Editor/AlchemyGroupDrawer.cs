@@ -17,6 +17,10 @@ namespace Alchemy.Editor
 
         internal virtual VisualElement CreateRootElement(string label, object target, Func<object> getCurrentTarget) => CreateRootElement(label);
 
+        internal virtual VisualElement CreateBoundRoot(string label, object target, Func<object> getCurrentTarget,
+            UnityEditor.SerializedObject serialized, Func<string, UnityEditor.SerializedProperty> findProperty, Action commitReflected = null)
+            => CreateRootElement(label, target, getCurrentTarget);
+
         /// <summary>
         /// Returns the corresponding visual element when the root visual element differs depending on the attribute value.
         /// </summary>

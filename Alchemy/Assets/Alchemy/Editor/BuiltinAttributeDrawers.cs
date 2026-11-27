@@ -103,22 +103,26 @@ namespace Alchemy.Editor.Drawers
         public override void OnCreateElement()
         {
             var labelTextAttribute = (LabelTextAttribute)Attribute;
+            InspectorPresentation.BindText(TargetElement, Target, labelTextAttribute.Text, SetText);
+        }
 
+        void SetText(string text)
+        {
             switch (TargetElement)
             {
                 case AlchemyPropertyField alchemyPropertyField:
-                    alchemyPropertyField.Label = labelTextAttribute.Text;
+                    alchemyPropertyField.Label = text;
                     break;
                 case MethodButton methodButton:
-                    methodButton.SetLabelText(labelTextAttribute.Text);
+                    methodButton.SetLabelText(text);
                     break;
                 case Button button:
-                    button.text = labelTextAttribute.Text;
+                    button.text = text;
                     break;
                 default:
                     var labelElement = TargetElement.Q<Label>();
                     if (labelElement == null) return;
-                    labelElement.text = labelTextAttribute.Text;
+                    labelElement.text = text;
                     break;
             }
         }
@@ -303,6 +307,7 @@ namespace Alchemy.Editor.Drawers
 
             var message = ((RequiredAttribute)Attribute).Message ?? ObjectNames.NicifyVariableName(SerializedProperty.displayName) + " is required.";
             helpBox = new HelpBox(message, HelpBoxMessageType.Error);
+            MemberText.Bind(helpBox, Target, message, text => helpBox.text = text);
 
             var parent = TargetElement.parent;
             parent.Insert(parent.IndexOf(TargetElement), helpBox);
@@ -379,7 +384,7 @@ namespace Alchemy.Editor.Drawers
     }
 
     [CustomAttributeDrawer(typeof(RequiredInAttribute))]
-    public sealed class RequiredInDrawer : TrackSerializedObjectAttributeDrawer
+    public class RequiredInDrawer : TrackSerializedObjectAttributeDrawer
     {
         HelpBox helpBox;
 
@@ -389,7 +394,7 @@ namespace Alchemy.Editor.Drawers
 
             var attribute = (RequiredInAttribute)Attribute;
             var message = attribute.Message ?? ObjectNames.NicifyVariableName(SerializedProperty.displayName) + " is required.";
-            helpBox = new HelpBox(message, HelpBoxMessageType.Error);
+            helpBox = new HelpBox(message, attribute.MessageType);
 
             var parent = TargetElement.parent;
             parent.Insert(parent.IndexOf(TargetElement), helpBox);
@@ -412,17 +417,35 @@ namespace Alchemy.Editor.Drawers
         }
     }
 
+    [CustomAttributeDrawer(typeof(RequiredInPrefabAssetsAttribute))]
+    public sealed class RequiredInPrefabAssetsDrawer : RequiredInDrawer { }
+
+    [CustomAttributeDrawer(typeof(RequiredInPrefabInstancesAttribute))]
+    public sealed class RequiredInPrefabInstancesDrawer : RequiredInDrawer { }
+
     [CustomAttributeDrawer(typeof(ValidateInputAttribute))]
     public sealed class ValidateInputDrawer : TrackSerializedObjectAttributeDrawer
     {
         HelpBox helpBox;
+        MethodInfo validator;
+        string defaultMessage;
 
         public override void OnCreateElement()
         {
             if (SerializedProperty == null) return;
 
-            var message = ((ValidateInputAttribute)Attribute).Message ?? ObjectNames.NicifyVariableName(SerializedProperty.displayName) + " is not valid.";
-            helpBox = new HelpBox(message, HelpBoxMessageType.Error);
+            var options = (ValidateInputAttribute)Attribute;
+            defaultMessage = options.Message ?? ObjectNames.NicifyVariableName(SerializedProperty.displayName) + " is not valid.";
+            var type = MemberInfo is FieldInfo field ? field.FieldType : ((PropertyInfo)MemberInfo).PropertyType;
+            validator = ReflectionHelper.GetAllMethodsIncludingBaseNonPublic(Target.GetType()).FirstOrDefault(method =>
+            {
+                if (method.Name != options.Condition || method.IsGenericMethod || method.ReturnType != typeof(bool)) return false;
+                var args = method.GetParameters();
+                return args.Length >= 1 && args.Length <= 3 && args[0].ParameterType.IsAssignableFrom(type) &&
+                    (args.Length < 2 || args[1].ParameterType == typeof(string).MakeByRefType()) &&
+                    (args.Length < 3 || args[2].ParameterType == typeof(InfoMessageType?).MakeByRefType());
+            });
+            helpBox = new HelpBox(defaultMessage, (HelpBoxMessageType)options.MessageType);
 
             var parent = TargetElement.parent;
             parent.Insert(parent.IndexOf(TargetElement), helpBox);
@@ -432,8 +455,20 @@ namespace Alchemy.Editor.Drawers
 
         protected override void OnInspectorChanged()
         {
-            var result = ReflectionHelper.Invoke(Target, ((ValidateInputAttribute)Attribute).Condition, SerializedProperty.GetValue<object>());
-            helpBox.style.display = result is bool flag && flag ? DisplayStyle.None : DisplayStyle.Flex;
+            var options = (ValidateInputAttribute)Attribute;
+            if (validator == null)
+            {
+                helpBox.text = "Validation method not found: " + options.Condition;
+                helpBox.messageType = HelpBoxMessageType.Error;
+                return;
+            }
+            var args = new object[validator.GetParameters().Length];
+            args[0] = SerializedProperty.GetValue<object>();
+            bool valid = (bool)validator.Invoke(validator.IsStatic ? null : Target, args);
+            helpBox.text = args.Length > 1 && args[1] is string message ? message : defaultMessage;
+            var severity = args.Length > 2 && args[2] is InfoMessageType custom ? custom : options.MessageType;
+            helpBox.messageType = (HelpBoxMessageType)severity;
+            helpBox.style.display = valid ? DisplayStyle.None : DisplayStyle.Flex;
         }
     }
 
@@ -527,17 +562,21 @@ namespace Alchemy.Editor.Drawers
         {
             var att = (TitleAttribute)Attribute;
             var parent = TargetElement.parent;
+            var alignment = att.TitleAlignment == TitleAlignments.Centered ? TextAnchor.MiddleCenter :
+                att.TitleAlignment == TitleAlignments.Right ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
 
             var title = new Label(att.TitleText)
             {
                 style = {
-                    unityFontStyleAndWeight = FontStyle.Bold,
+                    unityFontStyleAndWeight = att.Bold ? FontStyle.Bold : FontStyle.Normal,
+                    unityTextAlign = alignment,
                     paddingLeft = 3f,
                     marginTop = 4f,
                     marginBottom = -2f
                 }
             };
             parent.Insert(parent.IndexOf(TargetElement), title);
+            MemberText.Bind(title, Target, att.TitleText, text => title.text = text);
 
             if (att.SubtitleText != null)
             {
@@ -548,33 +587,28 @@ namespace Alchemy.Editor.Drawers
                         paddingLeft = 4.5f,
                         marginTop = 1.5f,
                         color = GUIHelper.SubtitleColor,
-                        unityTextAlign = TextAnchor.MiddleLeft
+                        unityTextAlign = att.TitleAlignment == TitleAlignments.Split ? TextAnchor.MiddleRight : alignment
                     }
                 };
                 parent.Insert(parent.IndexOf(TargetElement), subtitle);
+                MemberText.Bind(subtitle, Target, att.SubtitleText, text => subtitle.text = text);
             }
 
-            var line = GUIHelper.CreateLine(GUIHelper.LineColor, EditorGUIUtility.standardVerticalSpacing * 3f);
-            parent.Insert(parent.IndexOf(TargetElement), line);
+            if (att.HorizontalLine)
+                parent.Insert(parent.IndexOf(TargetElement), GUIHelper.CreateLine(GUIHelper.LineColor, EditorGUIUtility.standardVerticalSpacing * 3f));
         }
     }
 
     [CustomAttributeDrawer(typeof(BlockquoteAttribute))]
     public sealed class BlockquoteDrawer : AlchemyAttributeDrawer
     {
-        public BlockquoteDrawer()
-        {
-            textStyle = EditorStyles.label;
-            textStyle.wordWrap = true;
-        }
-
-        readonly GUIStyle textStyle;
-
         public override void OnCreateElement()
         {
             var att = (BlockquoteAttribute)Attribute;
+            GUIStyle textStyle = null;
             var blockquote = new IMGUIContainer(() =>
             {
+                textStyle ??= new GUIStyle(EditorStyles.label) { wordWrap = true };
                 var width = EditorGUIUtility.currentViewWidth;
                 var labelContent = new GUIContent(att.Text);
                 var labelHeight = textStyle.CalcHeight(labelContent, width - 3f);

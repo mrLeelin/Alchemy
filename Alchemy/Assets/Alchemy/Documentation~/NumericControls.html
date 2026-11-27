@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Alchemy numeric controls</title>
+<style>body{font:16px system-ui;line-height:1.5;max-width:50rem;margin:2rem auto;padding:0 1rem}code{font-family:monospace}</style>
+<h1>Numeric Inspector controls</h1>
+<p>Apply these attributes to a serialized field or to a property exposed with <code>ShowInInspector</code>. Getter-only properties display their current values. Edits to serialized storage participate in Unity Undo.</p>
+<h2 id="min-value">Min Value</h2><p><code>[MinValue(0)]</code> clamps the edited value to zero or greater. Vector limits apply to each edited component. A named field, property or parameterless method can provide a changing limit.</p>
+<h2 id="max-value">Max Value</h2><p><code>[MaxValue(nameof(Capacity))]</code> limits the edited value to the current capacity. MinValue and MaxValue can be combined.</p>
+<h2 id="min-max-slider">Min Max Slider</h2><p><code>[MinMaxSlider(-10, 10, true)]</code> displays two handles and two editable endpoint fields for a Vector2. Pass a member name for either bound or a Vector2 member name for both bounds.</p>
+<h2 id="property-range">Property Range</h2><p><code>[PropertyRange(0, nameof(Maximum))]</code> displays a scalar slider. Use ShowInInspector on a C# property, and keep its persisted value in serialized storage.</p>
+<h2 id="unit">Unit</h2><p><code>[Unit(Units.MetersPerSecond, Units.KilometersPerHour)]</code> displays speed in km/h while preserving the stored m/s. Enter a value and optional compatible unit, such as <code>60 mph</code>. Right-click the field to select a display unit. Affine temperature scales use the proper offset. Unit names and symbols are supported; compound arithmetic expressions are not evaluated.</p>
+<h2 id="wrap">Wrap</h2><p><code>[Wrap(0, 360)]</code> wraps edits outside the interval. A stored endpoint remains valid. Negative values wrap in the opposite direction and each vector component wraps independently.</p>
+</html>

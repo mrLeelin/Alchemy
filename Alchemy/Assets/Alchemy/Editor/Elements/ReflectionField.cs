@@ -20,6 +20,13 @@ namespace Alchemy.Editor.Elements
         {
             Clear();
 
+            if (TableMatrixField.TryCreate(target, memberInfo, () => OnBeforeValueChange?.Invoke(target),
+                () => OnValueChanged?.Invoke(target), out var matrix))
+            {
+                Add(matrix);
+                return;
+            }
+
             if (memberInfo is MethodInfo methodInfo)
             {
                 if (methodInfo.HasCustomAttribute<ButtonAttribute>())
@@ -31,6 +38,20 @@ namespace Alchemy.Editor.Elements
                     }
                     Add(button);
                 }
+                return;
+            }
+
+            if (Drawers.InspectorTypePicker.TryCreate(target, memberInfo, chosen =>
+            {
+                if (target is UnityEngine.Object owner) UnityEditor.Undo.RecordObject(owner, "Select type");
+                OnBeforeValueChange?.Invoke(target);
+                if (memberInfo is FieldInfo field) field.SetValue(target, chosen);
+                else ((PropertyInfo)memberInfo).SetValue(target, chosen);
+                if (target is UnityEngine.Object changed) UnityEditor.EditorUtility.SetDirty(changed);
+                OnValueChanged?.Invoke(target);
+            }, out var picker))
+            {
+                Add(picker);
                 return;
             }
 
@@ -93,7 +114,15 @@ namespace Alchemy.Editor.Elements
 
                         OnValueChanged?.Invoke(target);
                     };
-                    element.SetEnabled(propertyInfo.CanWrite);
+                    if (!propertyInfo.CanWrite && propertyInfo.IsDefined(typeof(EnableGUIAttribute), true))
+                    {
+                        // A getter can expose a focusable/copyable value without gaining a setter.
+                        var inputs = element.Query(className: "unity-base-text-field").ToList();
+                        foreach (var input in inputs)
+                            if (input.GetType().GetProperty("isReadOnly") is { CanWrite: true } readOnly)
+                                readOnly.SetValue(input, true);
+                    }
+                    else element.SetEnabled(propertyInfo.CanWrite);
                     break;
             }
 

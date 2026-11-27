@@ -58,6 +58,7 @@ namespace Alchemy.Editor
         {
             var attributes = memberInfo.GetCustomAttributes();
             Elements.PrefabConditionalElement.Wrap(serializedObject, target, attributes, memberElement);
+            Drawers.InlineEditorCondition.Wrap(attributes, memberElement);
             var hasValueControl = Elements.ValueDropdownGUI.HasValueControl(memberInfo);
             bool hasConditionDrawer = false;
             foreach (var attribute in attributes)
@@ -90,7 +91,7 @@ namespace Alchemy.Editor
 
         static Dictionary<Type, Type> attributeDrawerTypes;
 
-        static Type GetAttributeDrawerType(Type attributeType)
+        internal static Type GetAttributeDrawerType(Type attributeType)
         {
             attributeDrawerTypes ??= CreateAttributeDrawerTypes();
             attributeDrawerTypes.TryGetValue(attributeType, out var drawerType);

@@ -14,28 +14,28 @@ namespace Alchemy.Editor.Examples
         internal static IEnumerable<ExamplePage> GetPages()
         {
             yield return new ExamplePage("Essentials", "Assets Only", "Choose a project asset for a reference. The object field excludes scene instances.", Attributes + "assets-only.html", typeof(AssetsOnlyExample));
-            yield return new ExamplePage("Essentials", "Custom Value Drawer", "Odin's per-member CustomValueDrawer attribute has no corresponding Alchemy attribute. Alchemy provides custom attribute drawers for reusable controls.", Guides + "creating-custom-attribute.html");
-            yield return new ExamplePage("Essentials", "Delayed Property", "Unity's Delayed attribute commits the new field value on Enter or when the field loses focus.", UnityApi + "DelayedAttribute.html", typeof(DelayedFieldExample));
-            yield return new ExamplePage("Essentials", "Detailed Info Box", "Alchemy's HelpBox displays a message above a field. Odin's expandable detail text has no equivalent option here.", Attributes + "help-box.html", typeof(HelpBoxExample));
-            yield return new ExamplePage("Essentials", "Enable GUI", "Alchemy's EnableIf conditionally enables a member. It does not override a disabled parent control.", Attributes + "enable-if.html", typeof(EnableIfExample));
-            yield return new ExamplePage("Essentials", "GUIColor", "Alchemy does not supply Odin's GUIColor attribute. A custom attribute drawer can style its VisualElement.", Guides + "creating-custom-attribute.html");
+            yield return new ExamplePage("Essentials", "Custom Value Drawer", "Draw a field or collection row with a named static or instance IMGUI method. Change From and To to adjust the limits.", null, typeof(CustomValueDrawerExample));
+            yield return new ExamplePage("Essentials", "Delayed Property", "Enter the value or leave the field to commit an edit to a field or writable property.", UnityApi + "DelayedAttribute.html", typeof(DelayedFieldExample)) { SingleExampleTitle = "Delayed Property" };
+            yield return new ExamplePage("Essentials", "Detailed Info Box", "Expand the summary to read the details, then collapse it to return to the field.", null, typeof(DetailedInfoBoxExample));
+            yield return new ExamplePage("Essentials", "Enable GUI", "Compare a disabled getter with a getter whose control allows focus and copying.", null, typeof(EnableGUIExample));
+            yield return new ExamplePage("Essentials", "GUIColor", "Tint fields and buttons using numbers, a named color, a hex string or a color member.", null, typeof(GUIColorExample));
             yield return new ExamplePage("Essentials", "Hide Label", "Remove the field label while keeping the control itself.", Attributes + "hide-label.html", typeof(HideLabelExample));
-            yield return new ExamplePage("Essentials", "Property Order", "Alchemy uses Order. Lower values place members earlier among their siblings.", Attributes + "order.html", typeof(OrderExample));
-            yield return new ExamplePage("Essentials", "Property Space", "Unity's Space adds space above a serialized field. Alchemy does not provide Odin's separate before and after spacing options.", UnityApi + "SpaceAttribute.html", typeof(SpaceExample));
+            yield return new ExamplePage("Essentials", "Property Order", "Alchemy uses Order. Lower values place members earlier among their siblings.", Attributes + "order.html", typeof(OrderExample)) { SingleExampleTitle = "Property Order" };
+            yield return new ExamplePage("Essentials", "Property Space", "Add space before or after a field, property or method.", null, typeof(SpaceExample));
             yield return new ExamplePage("Essentials", "Read Only", "Display the current value and prevent edits through this Inspector.", Attributes + "read-only.html", typeof(ReadOnlyExample));
             yield return new ExamplePage("Essentials", "Required", "An empty reference shows a validation message. Assign an asset to clear it.", Attributes + "required.html", typeof(RequiredExample));
             yield return new ExamplePage("Essentials", "Required In", "Apply a reference requirement only in selected prefab contexts. To observe a prefab-instance rule, save the component and attach it to a prefab instance.", Attributes + "required-in.html", typeof(RequiredInExample));
-            yield return new ExamplePage("Essentials", "Searchable", "Alchemy can search choices in ValueDropdown. It does not implement Odin's recursive Searchable inspector.", Guides + "value-dropdown.html", typeof(SearchableDropdownExample));
-            yield return new ExamplePage("Essentials", "Show In Inspector", "Expose a C# property or a nonserialized field for inspection. A getter-only property displays a computed value.", Attributes + "show-in-inspector.html", typeof(PropertyTargetsExample));
+            yield return new ExamplePage("Essentials", "Searchable", "Filter inspector members or list rows by name, type and serialized value. Clear the search to restore the full inspector.", null, typeof(SearchablePerksExample), typeof(SearchableInspectorExample), typeof(SearchableMembersExample));
+            yield return new ExamplePage("Essentials", "Show In Inspector", "Expose a C# property or a nonserialized field for inspection. A getter-only property displays a computed value.", Attributes + "show-in-inspector.html", typeof(PropertyTargetsExample), typeof(InspectPropertiesExample), typeof(StaticInspectorsExample));
             yield return new ExamplePage("Essentials", "Title", "Add a heading and optional subtitle above a member.", Attributes + "title.html", typeof(TitleExample));
-            yield return new ExamplePage("Essentials", "Type Filter", "Alchemy's SerializeReference type selector exposes concrete implementations. Odin's custom TypeFilter provider has no direct equivalent.", Guides + "serialize-reference.html", typeof(SerializeReferenceExample));
-            yield return new ExamplePage("Essentials", "Type Info Box", "Alchemy's HelpBox decorates a member. A class-level TypeInfoBox attribute is not provided.", Attributes + "help-box.html", typeof(HelpBoxExample));
+            yield return new ExamplePage("Essentials", "Type Filter", "Choose among the concrete types returned by a named provider. Enable movement to add another choice.", Guides + "serialize-reference.html", typeof(TypeFilterExample));
+            yield return new ExamplePage("Essentials", "Type Info Box", "Expand the nested settings to see the message declared on their type.", null, typeof(TypeInfoBoxExample));
             yield return new ExamplePage("Essentials", "Validate Input", "Validate the edited value with a named predicate. A negative speed triggers the warning.", Attributes + "validate-input.html", typeof(ValidateInputExample));
             yield return new ExamplePage("Essentials", "Value Dropdown", "Populate a selector using a named field, readable property, or method. The label can differ from the stored value.", Guides + "value-dropdown.html", typeof(ValueDropdownExample));
 
-            yield return new ExamplePage("Buttons", "Button", "Expose a method as a clickable control. The second button accepts a parameter.", Attributes + "button.html", typeof(ButtonExample));
-            yield return new ExamplePage("Buttons", "Button Group", "Combine ButtonGroup with Button to display related actions side by side.", null, typeof(ButtonGroupExample));
-            yield return new ExamplePage("Buttons", "Inline Button", "Alchemy supports standalone method buttons. Odin's field-attached InlineButton has no built-in equivalent.", Attributes + "button.html");
+            yield return new ExamplePage("Buttons", "Button", "Call methods, edit parameters, select an icon or place several buttons side by side.", null, typeof(ButtonExample), typeof(ButtonParametersExample), typeof(IconButtonsExample), typeof(ButtonGroupExample));
+            yield return new ExamplePage("Buttons", "Button Group", "Group related methods side by side, including inside titled boxes.", null, typeof(ButtonGroupExample), typeof(BigTitleGroupExample));
+            yield return new ExamplePage("Buttons", "Inline Button", "Invoke one or more named methods next to the field they edit.", null, typeof(InlineActionsExample));
 
             yield return new ExamplePage("Collections", "List Drawer Settings", "Configure list indices, row labels, paging, drag handles and add/remove controls. A structurally read-only list still allows its existing values to be edited.", "package:Documentation~/InspectorExamples.html#list-drawer-settings", typeof(IndexedListExample), typeof(LockedListExample), typeof(NamedRowsExample), typeof(PagedListExample));
             yield return new ExamplePage("Collections", "Dictionary Drawer Settings", "Edit keys and values, label the columns, or lock the key set. ShowInInspector shows an in-memory dictionary. Alchemy serialization is required to save a Dictionary field on a component.", "package:Documentation~/InspectorExamples.html#dictionary-drawer-settings", typeof(DictionaryExample), typeof(LockedDictionaryExample)
@@ -43,11 +43,11 @@ namespace Alchemy.Editor.Examples
                 , typeof(SerializedDictionaryExample)
 #endif
             );
-            yield return new ExamplePage("Collections", "Required List Length", "Change the collection size to exercise the minimum and maximum length checks.", Attributes + "required-list-length.html", typeof(ListLengthExample));
+            yield return new ExamplePage("Collections", "Required List Length", "Change the collection size to exercise the minimum and maximum length checks.", Attributes + "required-list-length.html", typeof(ListLengthExample)) { SingleExampleTitle = "Required List Length" };
             yield return new ExamplePage("Collections", "On List View Changed", "Edit a row to receive the changed index and value in a method.", Attributes + "on-list-view-changed.html", typeof(ListCallbackExample));
             yield return new ExamplePage("Collections", "List View Settings", "Use the native Alchemy settings to configure the border, selection, size control and drag behavior of a Unity list.", Attributes + "list-view-settings.html", typeof(ListViewSettingsExample));
-            yield return new ExamplePage("Collections", "Table List", "Alchemy provides list rows and their controls. It does not supply the generic multi-column TableList drawer.", Attributes + "list-view-settings.html");
-            yield return new ExamplePage("Collections", "Table Matrix", "The Alchemy list drawer supports one-dimensional arrays. Odin's two-dimensional TableMatrix editor has no built-in equivalent.", Attributes + "list-view-settings.html");
+            yield return new ExamplePage("Collections", "Table List", "Draw Unity-serialized lists and arrays as editable tables with grouped columns, row actions, pagination and sizing controls.", null, typeof(TableListExample));
+            yield return new ExamplePage("Collections", "Table Matrix", "Edit rectangular arrays in a grid. These components store array cells in Unity-serialized fields so edits survive a reload.", null, typeof(TableMatrixExample), typeof(TitledMatrixExample), typeof(TransposedMatrixExample));
 
             yield return new ExamplePage("Conditionals", "Show If", "Select Ranged to reveal the range, or toggle advanced settings to show a second field.", "package:Documentation~/InspectorExamples.html#member-conditions", typeof(ShowIfExample));
             yield return new ExamplePage("Conditionals", "Hide If", "A named boolean member can hide a field. Multiple conditions can be stacked on a member.", "package:Documentation~/InspectorExamples.html#member-conditions", typeof(HideIfExample));
@@ -63,28 +63,28 @@ namespace Alchemy.Editor.Examples
             yield return new ExamplePage("Conditionals", "Disable In", "Lock a field on prefab assets. Save the component and inspect it on a prefab to see the disabled control.", Attributes + "disable-in.html", typeof(DisableInExample));
 
             yield return new ExamplePage("Groups", "Box Group", "BoxGroup organizes related members inside a box with an optional title. Use the same group path on each member to place them together.", "package:Documentation~/InspectorExamples.html#box-group", typeof(BoxGroupExample), typeof(BigTitleGroupExample), typeof(ButtonsInBoxesExample), typeof(MultipleStackedBoxesExample));
-            yield return new ExamplePage("Groups", "Foldout Group", "Group fields, properties and methods under a collapsible header. The initial expansion is used until the user saves a preference.", "package:Documentation~/InspectorExamples.html#foldout-group", typeof(FoldoutExample), typeof(NestedFoldoutExample));
-            yield return new ExamplePage("Groups", "Hide If Group", "Use HideIf on individual members. Alchemy does not supply a conditional group that hides its own header.", Attributes + "hide-if.html");
-            yield return new ExamplePage("Groups", "Horizontal Group", "Lay sibling members out side by side within a group.", Attributes + "horizontal-group.html", typeof(HorizontalGroupExample));
-            yield return new ExamplePage("Groups", "Responsive Button Group", "ButtonGroup lays buttons out in one row. Automatic wrapping to fit each button's width requires a custom group drawer.", null, typeof(ButtonGroupExample));
+            yield return new ExamplePage("Groups", "Foldout Group", "Group fields, properties and methods under a collapsible header. The initial expansion is used until the user saves a preference.", "package:Documentation~/InspectorExamples.html#foldout-group", typeof(FoldoutExample), typeof(ButtonsInBoxesExample), typeof(NestedFoldoutExample));
+            yield return new ExamplePage("Groups", "Hide If Group", "Hide an entire group, including its child boxes, when a named condition matches.", null, typeof(HideGroupExample));
+            yield return new ExamplePage("Groups", "Horizontal Group", "Lay sibling members out side by side within a group.", Attributes + "horizontal-group.html", typeof(HorizontalGroupExample), typeof(ButtonsInBoxesExample), typeof(MultipleStackedBoxesExample));
+            yield return new ExamplePage("Groups", "Responsive Button Group", "Resize the Inspector to wrap the buttons onto additional rows.", null, typeof(ResponsiveButtonsExample), typeof(BigTabsExample));
             yield return new ExamplePage("Groups", "Inline Group", "Group related members inside an undecorated container.", Attributes + "inline-group.html", typeof(InlineGroupExample));
-            yield return new ExamplePage("Groups", "Tab Group", "Use different tab names within the same group path to switch between panels.", Attributes + "tab-group.html", typeof(TabGroupExample));
+            yield return new ExamplePage("Groups", "Tab Group", "Use different tab names within the same group path to switch between panels.", Attributes + "tab-group.html", typeof(TabGroupExample), typeof(BigTabsExample));
             yield return new ExamplePage("Groups", "Group", "Organize fields using a group path. Use a slash to place a group below another group.", Attributes + "group.html", typeof(GroupExample));
 
             yield return new ExamplePage("Enums", "Enum Toggle Buttons", "Use buttons to select one enum value or combine flags. The unadorned enum field retains Unity's normal selector.", "package:Documentation~/InspectorExamples.html#enum-toggle-buttons", typeof(EnumButtonsExample), typeof(FlagsExample));
-            yield return new ExamplePage("Enums", "Enum Paging", "Step through the named enum values in declaration order, including enums with nonconsecutive values.", "package:Documentation~/InspectorExamples.html#enum-paging", typeof(EnumPagingExample));
+            yield return new ExamplePage("Enums", "Enum Paging", "Step through the named enum values in declaration order, including enums with nonconsecutive values.", "package:Documentation~/InspectorExamples.html#enum-paging", typeof(EnumPagingExample), typeof(ChangingEditorToolExample));
 
             yield return new ExamplePage("Presentation", "Label Text", "Replace the display label without changing the serialized field name.", Attributes + "label-text.html", typeof(LabelTextExample));
             yield return new ExamplePage("Presentation", "Label Width", "Set the label column width in points.", Attributes + "label-width.html", typeof(LabelWidthExample));
             yield return new ExamplePage("Presentation", "Indent", "Indent a member relative to its siblings.", Attributes + "indent.html", typeof(IndentExample));
             yield return new ExamplePage("Presentation", "Preview", "Show a thumbnail beside an assigned asset reference.", Attributes + "preview.html", typeof(PreviewExample));
-            yield return new ExamplePage("Presentation", "Inline Editor", "Display the Inspector for the referenced ScriptableObject inside the field.", Attributes + "inline-editor.html", typeof(InlineEditorExample));
+            yield return new ExamplePage("Presentation", "Inline Editor", "Display the Inspector for the referenced ScriptableObject inside the field.", Attributes + "inline-editor.html", typeof(InlineEditorExample), typeof(InspectorInlineModesExample));
             yield return new ExamplePage("Presentation", "Horizontal Line", "Draw a separator above the second field.", Attributes + "horizontal-line.html", typeof(HorizontalLineExample));
             yield return new ExamplePage("Presentation", "Blockquote", "Add a short note to a field.", Attributes + "blockquote.html", typeof(BlockquoteExample));
             yield return new ExamplePage("Presentation", "Help Box", "Place a message above a member and choose its severity.", Attributes + "help-box.html", typeof(HelpBoxExample));
             yield return new ExamplePage("Validation", "Scene Objects Only", "Assign a project asset to see the validation error. Save the component and inspect it in a scene to assign a scene reference.", Attributes + "scene-objects-only.html", typeof(SceneObjectsExample));
             yield return new ExamplePage("Validation", "Child Objects Only", "Save the component and attach it to a GameObject. Assigning a transform outside its hierarchy displays the validation error.", Attributes + "child-objects-only.html", typeof(ChildObjectsExample));
-            yield return new ExamplePage("Events", "On Value Changed", "Edit the input to invoke a callback and display the updated result.", Attributes + "on-value-changed.html", typeof(ValueChangedExample));
+            yield return new ExamplePage("Events", "On Value Changed", "Invoke a callback when a serialized field changes. The examples create a temporary preview material and change the active scene tool.", null, typeof(ShaderChangedExample), typeof(ChangingEditorToolExample));
             yield return new ExamplePage("Events", "On Inspector Enable", "Opening the Inspector invokes the marked method and updates the status text.", Attributes + "on-inspector-enable.html", typeof(InspectorLifecycleExample));
             yield return new ExamplePage("Events", "On Inspector Disable", "Closing the current Inspector invokes its disable callback. Inspect the saved component to observe its lifecycle.", Attributes + "on-inspector-disable.html", typeof(InspectorLifecycleExample));
             yield return new ExamplePage("Events", "On Inspector Destroy", "Destroying the current Inspector invokes its destroy callback. Inspect the saved component to observe its lifecycle.", Attributes + "on-inspector-destroy.html", typeof(InspectorLifecycleExample));
@@ -92,18 +92,23 @@ namespace Alchemy.Editor.Examples
         }
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Scene And Assets Only")]
     internal sealed class AssetsOnlyExample : ScriptableObject
     {
+        [Title("Assets only"), AssetsOnly] public List<GameObject> OnlyPrefabs = new List<GameObject>();
         [AssetsOnly] public GameObject Prefab;
         [AssetsOnly] public Material Material;
+        [AssetsOnly] public MeshRenderer PrefabRenderer;
+        [Title("Scene objects only"), SceneObjectsOnly] public List<GameObject> OnlySceneObjects = new List<GameObject>();
+        [SceneObjectsOnly] public GameObject SceneObject;
+        [SceneObjectsOnly] public MeshRenderer SceneRenderer;
     }
 
     [HideScriptField]
     internal sealed class DelayedFieldExample : ScriptableObject
     {
-        [Delayed] public string Identifier = "main";
-        [Delayed] public float Weight = 1;
+        [DelayedProperty] public int DelayedField;
+        [ShowInInspector, DelayedProperty] public string DelayedProperty { get; set; }
     }
 
     [HideScriptField]
@@ -116,7 +121,12 @@ namespace Alchemy.Editor.Examples
     [HideScriptField]
     internal sealed class HideLabelExample : ScriptableObject
     {
-        [HideLabel] public string Message = "A field without a label";
+        [Title("Wide Colors"), HideLabel, ColorPalette] public Color WideColor1;
+        [HideLabel, ColorPalette] public Color WideColor2;
+        [Title("Wide Vector"), HideLabel] public Vector3 WideVector1;
+        [HideLabel] public Vector4 WideVector2;
+        [Title("Wide String"), HideLabel] public string WideString;
+        [Title("Wide Multiline Text Field"), HideLabel, TextArea(3, 6)] public string WideMultilineTextField;
     }
 
     [HideScriptField]
@@ -126,11 +136,12 @@ namespace Alchemy.Editor.Examples
         [Order(-1)] public string First = "Drawn first";
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Space")]
     internal sealed class SpaceExample : ScriptableObject
     {
         public int Minimum = 2;
-        [Space(12)] public int Maximum = 12;
+        [PropertySpace(18, 30)] public int Maximum = 12;
+        [ShowInInspector, PropertySpace(8)] public string Property { get; set; }
     }
 
     [HideScriptField]
@@ -139,31 +150,33 @@ namespace Alchemy.Editor.Examples
         public int BaseValue = 5;
         [ReadOnly] public string Identifier = "example";
         [ShowInInspector, ReadOnly] public int DoubleValue => BaseValue * 2;
+        [ReadOnly] public int[] MyIntList = { 1, 2, 3, 4, 5, 6, 7 };
     }
 
     [HideScriptField]
     internal sealed class RequiredExample : ScriptableObject
     {
-        [Required("Assign a texture.")] public Texture2D Texture;
+        [Required] public GameObject MyGameObject;
+        [Required("Assign a rigidbody.")] public Rigidbody MyRigidbody;
+        [Required("$DynamicMessage")] public GameObject GameObject;
+        public string DynamicMessage = "Assign an object for this example.";
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Required In Attribute")]
     internal sealed class RequiredInExample : ScriptableObject
     {
         [RequiredIn(PrefabKind.InstanceInScene, "The scene instance needs a target.")]
         public Transform Target;
+        [RequiredIn(PrefabKind.InstanceInPrefab)] public GameObject InstanceInPrefab;
+        [RequiredIn(PrefabKind.Regular)] public GameObject Regular;
+        [RequiredIn(PrefabKind.Variant)] public GameObject Variant;
+        [RequiredIn(PrefabKind.NonPrefabInstance)] public GameObject NonPrefabInstance;
+        [RequiredIn(PrefabKind.PrefabInstance)] public GameObject PrefabInstance;
+        [RequiredIn(PrefabKind.PrefabAsset)] public GameObject PrefabAsset;
+        [RequiredIn(PrefabKind.PrefabInstanceAndNonPrefabInstance)] public GameObject PrefabInstanceAndNonPrefabInstance;
     }
 
-    [HideScriptField]
-    internal sealed class SearchableDropdownExample : ScriptableObject
-    {
-        [ValueDropdown(nameof(Names), SearchThreshold = 0)]
-        public string Selected = "Oak";
-
-        static string[] Names => new[] { "Oak", "Pine", "Cedar", "Birch", "Ash" };
-    }
-
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Show In Inspector")]
     internal sealed class PropertyTargetsExample : ScriptableObject
     {
         // Unity serializes the backing field. Alchemy displays its field attributes.
@@ -177,9 +190,13 @@ namespace Alchemy.Editor.Examples
     [HideScriptField]
     internal sealed class TitleExample : ScriptableObject
     {
+        public string MyTitle = "Movement";
+        public string MySubtitle = "Acceleration settings";
         [Title("Movement", "Travel speed and acceleration")]
         public float Speed = 4;
+        [Title("$MyTitle", "$MySubtitle", TitleAlignments.Centered, horizontalLine: false)]
         public float Acceleration = 12;
+        [Title("Right aligned", TitleAlignment = TitleAlignments.Right, Bold = false)] public int Steps;
     }
 
     [HideScriptField]
@@ -199,12 +216,39 @@ namespace Alchemy.Editor.Examples
         public float Speed = -1;
 
         bool IsPositive(float value) => value > 0;
+        [ValidateInput(nameof(CheckRenderer))] public GameObject DynamicMessage;
+        [ValidateInput(nameof(CheckSeverity))] public GameObject DynamicMessageAndType;
+        public InfoMessageType MessageType = InfoMessageType.Warning;
+        public string Message = "Choose a GameObject with a MeshRenderer.";
+
+        bool CheckRenderer(GameObject value, ref string error)
+        {
+            error = Message;
+            return value && value.GetComponent<MeshRenderer>();
+        }
+
+        bool CheckSeverity(GameObject value, ref string error, ref InfoMessageType? severity)
+        {
+            severity = MessageType;
+            return CheckRenderer(value, ref error);
+        }
     }
 
     [HideScriptField]
     internal sealed class ValueDropdownExample : ScriptableObject
     {
         [ValueDropdown(nameof(Choices))] public int Size = 64;
+        [ValueDropdown(nameof(Choices), Mode = ValueDropdownMode.Append)] public int AppendSize = 64;
+        [ValueDropdown(nameof(Keys))] public KeyCode FilteredEnum = KeyCode.Space;
+        [ValueDropdown(nameof(Tree))] public List<int> IntTreeView = new List<int> { 1 };
+        [ValueDropdown(nameof(Tree), IsUniqueList = true, ListMode = ValueDropdownListMode.AddOnly)]
+        public List<int> UniqueValues = new List<int> { 1 };
+
+        static KeyCode[] Keys => new[] { KeyCode.Space, KeyCode.Return, KeyCode.Escape };
+        static ValueDropdownList<int> Tree => new ValueDropdownList<int>
+        {
+            { "Movement/Walk", 1 }, { "Movement/Run", 2 }, { "Combat/Attack", 3 }
+        };
 
         static ValueDropdownList<int> Choices => new ValueDropdownList<int>
         {
@@ -215,10 +259,14 @@ namespace Alchemy.Editor.Examples
     [HideScriptField]
     internal sealed class ButtonExample : ScriptableObject
     {
-        [ReadOnly] public int Score;
-
-        [Button] public void Increment() => Score++;
-        [Button] public void Add(int points = 5) => Score += points;
+        public string ButtonName = "Dynamic button name";
+        public bool Toggle;
+        [ReadOnly] public int Count;
+        [Button("$ButtonName")] public void DynamicButton() => Count++;
+        [Button("Named button")] public void Named() => Toggle = !Toggle;
+        [Button("Medium button", 25)] public void Medium() => Count += 2;
+        [Button("Large button", 40)] public void Large() => Count += 4;
+        [Button("Custom button", 55)] public void Custom() => Count = 0;
     }
 
     [HideScriptField]
@@ -230,9 +278,19 @@ namespace Alchemy.Editor.Examples
         [ButtonGroup("Controls"), Button] public void Increase() => Score++;
     }
 
-    [HideScriptField, ExampleTab("Indexed List")]
+    [HideScriptField, ExampleTab("List")]
     internal sealed class IndexedListExample : ScriptableObject
     {
+        [Title("List Basics")] public List<float> FloatList = new();
+        [Range(0, 1)] public float[] FloatRangeArray = { .3f, .7f };
+        [ListDrawerSettings(IsReadOnly = true)] public int[] ReadOnlyArray1 = { 1, 2, 3 };
+        [ReadOnly] public int[] ReadOnlyArray2 = { 1, 2, 3 };
+        [Serializable] public struct Step { public string Name; public float Weight; }
+        public Step[] SomeStructList = { new Step { Name = "Setup", Weight = 1 } };
+
+        [Title("Advanced List Customization"), ListDrawerSettings(ShowPaging = true, NumberOfItemsPerPage = 5)]
+        public int[] FiveItemsPerPage = { 1, 2, 3, 4, 5, 6 };
+
         [ListDrawerSettings(ShowIndexLabels = true, DefaultExpandedState = true, DraggableItems = true)]
         public List<string> Stages = new List<string> { "Prepare", "Execute", "Complete" };
     }
@@ -269,9 +327,19 @@ namespace Alchemy.Editor.Examples
     [HideScriptField, ExampleTab("Dictionary")]
     internal sealed class DictionaryExample : ScriptableObject
     {
-        // This dictionary is shown for this instance only.
-        [NonSerialized, ShowInInspector, DictionaryDrawerSettings(KeyLabel = "Item", ValueLabel = "Price")]
-        public Dictionary<string, int> Prices = new Dictionary<string, int> { { "Potion", 10 }, { "Rope", 5 } };
+        public enum Slot { First, Second }
+        [Serializable] public class Entry { public string Name; public int Count; }
+
+        [NonSerialized, ShowInInspector, DictionaryDrawerSettings]
+        public Dictionary<int, Material> IntMaterialLookup = new() { { 1, null }, { 2, null } };
+        [NonSerialized, ShowInInspector, DictionaryDrawerSettings]
+        public Dictionary<string, string> StringStringDictionary = new() { { "First", "Rope" }, { "Second", "Potion" } };
+        [NonSerialized, ShowInInspector, DictionaryDrawerSettings(KeyLabel = "Custom Key Name", ValueLabel = "Custom Value Name")]
+        public Dictionary<Slot, Entry> CustomLabels = new() { { Slot.First, new Entry() }, { Slot.Second, new Entry() } };
+        [NonSerialized, ShowInInspector, DictionaryDrawerSettings(DisplayMode = DictionaryDisplayOptions.ExpandedFoldout)]
+        public Dictionary<string, List<int>> StringListDictionary = new() { { "Waves", new List<int> { 1, 2, 3 } } };
+        [NonSerialized, ShowInInspector, DictionaryDrawerSettings(DisplayMode = DictionaryDisplayOptions.CollapsedFoldout)]
+        public Dictionary<Slot, GameObject> EnumObjectLookup = new() { { Slot.First, null }, { Slot.Second, null } };
     }
 
     [HideScriptField, ExampleTab("Locked Keys")]
@@ -308,39 +376,72 @@ namespace Alchemy.Editor.Examples
         void Changed(int index, int value) => LastChange = "Index " + index + " changed to " + value;
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Show And Hide If")]
     internal sealed class ShowIfExample : ScriptableObject
     {
-        public enum WeaponType { Melee, Ranged }
-        public WeaponType Weapon = WeaponType.Ranged;
-        public bool Advanced;
-
-        [ShowIf(nameof(Weapon), WeaponType.Ranged)] public float Range = 10;
-        [ShowIf(nameof(Advanced))] public float AimTime = 0.5f;
+        public enum Severity { None, Info, Warning, Error }
+        public GameObject SomeObject;
+        [EnumToggleButtons] public Severity SomeEnum;
+        public bool IsToggled;
+        [ShowIf(nameof(SomeEnum), Severity.Info)] public Vector2 Info;
+        [ShowIf(nameof(SomeEnum), Severity.Warning)] public Vector2 Warning;
+        [ShowIf(nameof(SomeEnum), Severity.Error)] public Vector2 Error;
+        [ShowIf(nameof(IsToggled))] public int VisibleWhenToggled;
+        [HideIf(nameof(IsToggled))] public int HiddenWhenToggled;
+        [ShowIf(nameof(SomeObject), null)] public Vector3 ShowWhenNull;
+        [HideIf(nameof(SomeObject), null)] public Vector3 HideWhenNull;
+        [ShowIf(nameof(IsWarningOrToggled))] public int CombinedCondition;
+        bool IsWarningOrToggled => IsToggled || SomeEnum == Severity.Warning;
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Show And Hide If")]
     internal sealed class HideIfExample : ScriptableObject
     {
-        public bool UseDefaults;
-        public bool Locked;
-        [HideIf(nameof(UseDefaults)), HideIf(nameof(Locked))] public float CustomSpeed = 4;
+        public enum Severity { None, Info, Warning, Error }
+        public GameObject SomeObject;
+        [EnumToggleButtons] public Severity SomeEnum;
+        public bool IsToggled;
+        [ShowIf(nameof(SomeEnum), Severity.Info)] public Vector2 Info;
+        [ShowIf(nameof(SomeEnum), Severity.Warning)] public Vector2 Warning;
+        [ShowIf(nameof(SomeEnum), Severity.Error)] public Vector2 Error;
+        [ShowIf(nameof(IsToggled))] public int VisibleWhenToggled;
+        [HideIf(nameof(IsToggled))] public int HiddenWhenToggled;
+        [ShowIf(nameof(SomeObject), null)] public Vector3 ShowWhenNull;
+        [HideIf(nameof(SomeObject), null)] public Vector3 HideWhenNull;
+        [HideIf(nameof(IsWarningOrToggled))] public int CombinedCondition;
+        bool IsWarningOrToggled => IsToggled || SomeEnum == Severity.Warning;
     }
 
     [HideScriptField]
     internal sealed class EnableIfExample : ScriptableObject
     {
-        public bool AllowEditing;
-        bool CanEdit => AllowEditing;
-        [EnableIf(nameof(CanEdit))] public int Capacity = 12;
+        public enum Severity { None, Info, Warning, Error }
+        public GameObject SomeObject;
+        [EnumToggleButtons] public Severity SomeEnum;
+        public bool IsToggled;
+        [EnableIf(nameof(SomeEnum), Severity.Info)] public Vector2 Info;
+        [EnableIf(nameof(SomeEnum), Severity.Warning)] public Vector2 Warning;
+        [EnableIf(nameof(SomeEnum), Severity.Error)] public Vector2 Error;
+        [EnableIf(nameof(IsToggled))] public int ToggleValue;
+        [EnableIf(nameof(SomeObject))] public Vector3 ReferenceValue;
+        [EnableIf(nameof(IsWarningOrToggled))] public int CombinedCondition;
+        bool IsWarningOrToggled => IsToggled || SomeEnum == Severity.Warning;
     }
 
     [HideScriptField]
     internal sealed class DisableIfExample : ScriptableObject
     {
-        public enum Mode { Manual, Automatic }
-        public Mode Operation = Mode.Automatic;
-        [DisableIf(nameof(Operation), Mode.Automatic)] public float ManualValue = 1;
+        public enum Severity { None, Info, Warning, Error }
+        public GameObject SomeObject;
+        [EnumToggleButtons] public Severity SomeEnum;
+        public bool IsToggled;
+        [DisableIf(nameof(SomeEnum), Severity.Info)] public Vector2 Info;
+        [DisableIf(nameof(SomeEnum), Severity.Warning)] public Vector2 Warning;
+        [DisableIf(nameof(SomeEnum), Severity.Error)] public Vector2 Error;
+        [DisableIf(nameof(IsToggled))] public int ToggleValue;
+        [DisableIf(nameof(SomeObject))] public Vector3 ReferenceValue;
+        [DisableIf(nameof(IsWarningOrToggled))] public int CombinedCondition;
+        bool IsWarningOrToggled => IsToggled || SomeEnum == Severity.Warning;
     }
 
     [HideScriptField]
@@ -349,7 +450,7 @@ namespace Alchemy.Editor.Examples
         [HideInPlayMode] public float AuthoringScale = 1;
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Hide In Editor Mode")]
     internal sealed class HideInEditModeExample : ScriptableObject
     {
         public bool ShowStatus = true;
@@ -362,18 +463,19 @@ namespace Alchemy.Editor.Examples
         [DisableInPlayMode] public int PoolSize = 8;
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Disable In Editor Mode")]
     internal sealed class DisableInEditModeExample : ScriptableObject
     {
         [DisableInEditMode] public float RuntimeAdjustment = 1;
     }
 
-    [HideScriptField, ExampleTab("Foldout Group")]
+    [HideScriptField, ExampleTab("Foldout Group Attribute")]
     internal sealed class FoldoutExample : ScriptableObject
     {
-        [FoldoutGroup("Movement", expanded: true)] public float Speed = 4;
-        [FoldoutGroup("Movement")] public float TurnRate = 90;
-        [FoldoutGroup("Movement"), Button] public void RestoreSpeed() => Speed = 4;
+        [FoldoutGroup("Group 1")] public float A, B, C;
+        [FoldoutGroup("Collapsed group", expanded: false)] public float D, E;
+        [FoldoutGroup("$GroupTitle", expanded: true)] public float One, Two;
+        public string GroupTitle = "Dynamic group title";
     }
 
     [HideScriptField, ExampleTab("Nested Foldouts")]
@@ -385,7 +487,7 @@ namespace Alchemy.Editor.Examples
         [FoldoutGroup("Camera/Smoothing")] public float Time = 0.2f;
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Horizontal Group Attribute")]
     internal sealed class HorizontalGroupExample : ScriptableObject
     {
         [HorizontalGroup("Limits")] public float Minimum;
@@ -415,7 +517,7 @@ namespace Alchemy.Editor.Examples
         [Group("Audio")] public bool Mute;
     }
 
-    [HideScriptField, ExampleTab("Single Value")]
+    [HideScriptField, ExampleTab("Enum Toggle Buttons")]
     internal sealed class EnumButtonsExample : ScriptableObject
     {
         public enum Direction { North, East, South, West }
@@ -440,21 +542,30 @@ namespace Alchemy.Editor.Examples
     [HideScriptField]
     internal sealed class LabelTextExample : ScriptableObject
     {
-        [LabelText("Health Points")] public int Hp = 50;
+        [LabelText("1")] public int One = 1;
+        [LabelText("2")] public int Two = 12;
+        [LabelText("3")] public int Three = 123;
+        [LabelText("$Three")] public string DynamicLabel = "Edit entry 3 to change this label.";
     }
 
     [HideScriptField]
     internal sealed class LabelWidthExample : ScriptableObject
     {
-        [LabelWidth(105)] public float HorizontalSpeed = 4;
-        [LabelWidth(105)] public float VerticalSpeed = 2;
+        public int DefaultWidth;
+        [LabelWidth(50)] public int Thin;
+        [LabelWidth(250)] public int Wide;
     }
 
     [HideScriptField]
     internal sealed class IndentExample : ScriptableObject
     {
-        public float Speed = 4;
-        [Indent] public float ExtraSpeed = 1;
+        [Title("Indented fields"), Indent(1)] public int A;
+        [Indent(2)] public int B;
+        [Indent(3)] public int C;
+        [Indent(4)] public int D;
+        [Title("Changing indentation"), Indent(1)] public int E;
+        public int F;
+        [Indent(-1)] public int G;
     }
 
     [HideScriptField]
@@ -463,10 +574,14 @@ namespace Alchemy.Editor.Examples
         [Preview(64)] public Texture2D Thumbnail;
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Inline Editor")]
     internal sealed class InlineEditorExample : ScriptableObject
     {
         [InlineEditor] public ScriptableObject Settings;
+        [InlineEditor(InlineEditorModes.GUIAndHeader)] public Material WithHeader;
+        [InlineEditor(InlineEditorModes.GUIAndPreview)] public Material WithPreview;
+        [InlineEditor(InlineEditorModes.LargePreview)] public Texture2D LargePreview;
+        void OnEnable() { if (!LargePreview) LargePreview = Texture2D.grayTexture; }
     }
 
     [HideScriptField]
@@ -498,42 +613,76 @@ namespace Alchemy.Editor.Examples
         public List<int> Slots = new List<int> { 2, 4, 8 };
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Show In Attribute")]
     internal sealed class ShowInExample : ScriptableObject
     {
-        public int Quantity = 1;
-        [ShowIn(PrefabKind.PrefabAsset)] public int StartingQuantity = 2;
+        [ShowIn(PrefabKind.InstanceInScene)] public string InstanceInScene = "Instance In Scene";
+        [ShowIn(PrefabKind.InstanceInPrefab)] public string InstanceInPrefab = "Instance In Prefab";
+        [ShowIn(PrefabKind.Regular)] public string Regular = "Regular";
+        [ShowIn(PrefabKind.Variant)] public string Variant = "Variant";
+        [ShowIn(PrefabKind.NonPrefabInstance)] public string NonPrefabInstance = "Non Prefab Instance";
+        [ShowIn(PrefabKind.PrefabInstance)] public string PrefabInstance = "Prefab Instance";
+        [ShowIn(PrefabKind.PrefabAsset)] public string PrefabAsset = "Prefab Asset";
+        [ShowIn(PrefabKind.PrefabInstanceAndNonPrefabInstance)] public string PrefabInstanceAndNonPrefabInstance = "Prefab Instance And Non Prefab Instance";
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Hide In Attribute")]
     internal sealed class HideInExample : ScriptableObject
     {
-        public int Quantity = 1;
-        [HideIn(PrefabKind.PrefabAsset)] public int Remaining = 2;
+        [HideIn(PrefabKind.InstanceInScene)] public string InstanceInScene = "Instance In Scene";
+        [HideIn(PrefabKind.InstanceInPrefab)] public string InstanceInPrefab = "Instance In Prefab";
+        [HideIn(PrefabKind.Regular)] public string Regular = "Regular";
+        [HideIn(PrefabKind.Variant)] public string Variant = "Variant";
+        [HideIn(PrefabKind.NonPrefabInstance)] public string NonPrefabInstance = "Non Prefab Instance";
+        [HideIn(PrefabKind.PrefabInstance)] public string PrefabInstance = "Prefab Instance";
+        [HideIn(PrefabKind.PrefabAsset)] public string PrefabAsset = "Prefab Asset";
+        [HideIn(PrefabKind.PrefabInstanceAndNonPrefabInstance)] public string PrefabInstanceAndNonPrefabInstance = "Prefab Instance And Non Prefab Instance";
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Enable In Attribute")]
     internal sealed class EnableInExample : ScriptableObject
     {
-        [EnableIn(PrefabKind.InstanceInScene)] public float InstanceScale = 1;
+        [EnableIn(PrefabKind.InstanceInScene)] public string InstanceInScene = "Instance In Scene";
+        [EnableIn(PrefabKind.InstanceInPrefab)] public string InstanceInPrefab = "Instance In Prefab";
+        [EnableIn(PrefabKind.Regular)] public string Regular = "Regular";
+        [EnableIn(PrefabKind.Variant)] public string Variant = "Variant";
+        [EnableIn(PrefabKind.NonPrefabInstance)] public string NonPrefabInstance = "Non Prefab Instance";
+        [EnableIn(PrefabKind.PrefabInstance)] public string PrefabInstance = "Prefab Instance";
+        [EnableIn(PrefabKind.PrefabAsset)] public string PrefabAsset = "Prefab Asset";
+        [EnableIn(PrefabKind.PrefabInstanceAndNonPrefabInstance)] public string PrefabInstanceAndNonPrefabInstance = "Prefab Instance And Non Prefab Instance";
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Disable In Attribute")]
     internal sealed class DisableInExample : ScriptableObject
     {
-        [DisableIn(PrefabKind.PrefabAsset)] public int InstanceId = 1;
+        [DisableIn(PrefabKind.InstanceInScene)] public string InstanceInScene = "Instance In Scene";
+        [DisableIn(PrefabKind.InstanceInPrefab)] public string InstanceInPrefab = "Instance In Prefab";
+        [DisableIn(PrefabKind.Regular)] public string Regular = "Regular";
+        [DisableIn(PrefabKind.Variant)] public string Variant = "Variant";
+        [DisableIn(PrefabKind.NonPrefabInstance)] public string NonPrefabInstance = "Non Prefab Instance";
+        [DisableIn(PrefabKind.PrefabInstance)] public string PrefabInstance = "Prefab Instance";
+        [DisableIn(PrefabKind.PrefabAsset)] public string PrefabAsset = "Prefab Asset";
+        [DisableIn(PrefabKind.PrefabInstanceAndNonPrefabInstance)] public string PrefabInstanceAndNonPrefabInstance = "Prefab Instance And Non Prefab Instance";
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Scene And Assets Only")]
     internal sealed class SceneObjectsExample : ScriptableObject
     {
+        [Title("Assets only"), AssetsOnly] public GameObject[] OnlyPrefabs;
+        [AssetsOnly] public GameObject SomePrefab;
+        [AssetsOnly] public Material MaterialAsset;
+        [AssetsOnly] public MeshRenderer SomeMeshRendererOnPrefab;
+        [Title("Scene objects only"), SceneObjectsOnly] public GameObject[] OnlySceneObjects;
         [SceneObjectsOnly] public GameObject SceneTarget;
+        [SceneObjectsOnly] public MeshRenderer SomeMeshRenderer;
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Child Game Objects Only Attribute")]
     internal sealed class ChildObjectsExample : ScriptableObject
     {
-        [ChildObjectsOnly(IncludeSelf = false)] public Transform Child;
+        [ChildObjectsOnly] public Transform ChildOrSelfTransform;
+        [ChildObjectsOnly(IncludeSelf = false)] public GameObject ChildGameObject;
+        [ChildObjectsOnly] public Light[] Lights;
     }
 
     [HideScriptField]

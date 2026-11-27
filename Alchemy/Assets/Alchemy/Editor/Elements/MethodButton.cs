@@ -21,6 +21,7 @@ namespace Alchemy.Editor.Elements
                     text = methodInfo.Name
                 };
                 Add(button);
+                ApplyAppearance(target, methodInfo);
                 return;
             }
 
@@ -79,6 +80,40 @@ namespace Alchemy.Editor.Elements
                 element.style.paddingRight = 4f;
                 foldout.Add(element);
             }
+            ApplyAppearance(target, methodInfo);
+        }
+
+        void ApplyAppearance(object target, MethodInfo method)
+        {
+            var settings = method.GetCustomAttribute<Inspector.ButtonAttribute>();
+            if (settings == null) return;
+            if (settings.ButtonHeight > 0) button.style.height = settings.ButtonHeight;
+            if (!string.IsNullOrEmpty(settings.Icon))
+            {
+                var image = EditorGUIUtility.IconContent(settings.Icon).image;
+                if (image != null)
+                {
+                    var icon = new Image { image = image, pickingMode = PickingMode.Ignore };
+                    icon.style.width = icon.style.height = 16;
+                    icon.style.position = Position.Absolute;
+                    icon.style.left = 4;
+                    button.Add(icon);
+                    button.style.paddingLeft = 20;
+                }
+            }
+            if (settings.Name == null) return;
+            if (settings.Name.StartsWith("$") && target != null)
+            {
+                var read = ReflectionHelper.GetNamedValueGetter(target.GetType(), settings.Name.Substring(1));
+                if (read != null)
+                {
+                    void Refresh() => SetLabelText(read(target)?.ToString() ?? string.Empty);
+                    Refresh();
+                    schedule.Execute(Refresh).Every(150);
+                    return;
+                }
+            }
+            SetLabelText(settings.Name);
         }
 
         readonly Foldout foldout;

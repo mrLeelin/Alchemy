@@ -25,14 +25,14 @@ namespace Alchemy.Editor.Elements
         }
 
         public static bool HasValueControl(MemberInfo member) =>
-            ValueDropdownSource.GetAttribute(member) != null || EnumValueElement.IsRequested(member) ||
-            ProgressBarElement.IsRequested(member) || IsPagedList(member);
+            InspectorTextPresentation.IsRequested(member) || ValueDropdownSource.GetAttribute(member) != null || EnumValueElement.IsRequested(member) ||
+            NumericControlElement.IsRequested(member) || ProgressBarElement.IsRequested(member) || member?.IsDefined(typeof(CustomValueDrawerAttribute), true) == true || IsPagedList(member);
 
         static bool TryGetValueControl(MemberInfo member, out ValueDropdownAttribute dropdown)
         {
             dropdown = ValueDropdownSource.GetAttribute(member);
-            return (dropdown != null || EnumValueElement.IsRequested(member) || ProgressBarElement.IsRequested(member) ||
-                IsPagedList(member)) && !member.IsDefined(typeof(DisableAlchemyEditorAttribute), true);
+            return (InspectorTextPresentation.IsRequested(member) || dropdown != null || EnumValueElement.IsRequested(member) || NumericControlElement.IsRequested(member) || ProgressBarElement.IsRequested(member) ||
+                member?.IsDefined(typeof(CustomValueDrawerAttribute), true) == true || IsPagedList(member)) && !member.IsDefined(typeof(DisableAlchemyEditorAttribute), true);
         }
 
         public static bool TryCreateSerialized(SerializedProperty property, Type type, MemberInfo member, out VisualElement element)
@@ -95,7 +95,13 @@ namespace Alchemy.Editor.Elements
 
         static VisualElement Create(ValueDropdownBinding binding, ValueDropdownAttribute attribute, string label)
         {
+            if (attribute == null && InspectorTextPresentation.IsRequested(binding.Member))
+                return InspectorTextPresentation.Draw(binding, label);
             if (binding.IsCollection) return new ValueDropdownCollectionElement(binding, attribute, label);
+            if (attribute == null && binding.Member.GetCustomAttribute<CustomValueDrawerAttribute>() is { } custom)
+                return new CustomValueDrawerElement(binding, -1, label, custom);
+            if (attribute == null && NumericControlElement.IsRequested(binding.Member))
+                return new NumericControlElement(binding, label);
             if (attribute == null && binding.Member.GetCustomAttribute<ProgressBarAttribute>() is { } bar)
                 return new ProgressBarElement(binding, bar, label);
             if (attribute == null) return new EnumValueElement(binding, label);
@@ -209,6 +215,7 @@ namespace Alchemy.Editor.Elements
             });
             this.AddManipulator(new ContextualMenuManipulator(evt =>
             {
+                if (Drawers.InspectorPresentation.IsContextMenuDisabled(evt.target as VisualElement)) return;
                 var i = index();
                 if (i >= -1 && binding.SerializedObject != null && binding.IsPrefabOverride(i))
                     evt.menu.AppendAction("Revert", _ =>
@@ -527,7 +534,10 @@ namespace Alchemy.Editor.Elements
             if (attribute == null || attribute.ListMode == ValueDropdownListMode.AddOnly)
             {
                 row.Clear();
-                var field = ValueDropdownGUI.DefaultField(binding, index, label);
+                var custom = binding.Member.GetCustomAttribute<CustomValueDrawerAttribute>();
+                VisualElement field = custom != null && attribute == null
+                    ? new CustomValueDrawerElement(binding, index, label, custom)
+                    : ValueDropdownGUI.DefaultField(binding, index, label);
                 if ((events?.OnItemChanged != null || !string.IsNullOrEmpty(drawer?.ListElementLabelName)) &&
                     binding.FindProperty(index) is { } property)
                 {

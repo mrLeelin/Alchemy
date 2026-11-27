@@ -252,9 +252,11 @@ namespace Alchemy.Editor
 
             static MemberLayout[] Build(Type targetType)
             {
-                var ordered = DeclarationOrderHelper.OrderMembers(
-                    targetType,
-                    ReflectionHelper.GetMembers(targetType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, true));
+                const BindingFlags visibility = BindingFlags.Public | BindingFlags.NonPublic;
+                var instanceMembers = ReflectionHelper.GetMembers(targetType, BindingFlags.Instance | visibility, true);
+                var shownStatics = ReflectionHelper.GetMembers(targetType, BindingFlags.Static | visibility, true)
+                    .Where(member => member.IsDefined(typeof(ShowInInspectorAttribute), true));
+                var ordered = DeclarationOrderHelper.OrderMembers(targetType, instanceMembers.Concat(shownStatics));
 
                 var layouts = new MemberLayout[ordered.Length];
                 for (var i = 0; i < ordered.Length; i++)
@@ -302,13 +304,19 @@ namespace Alchemy.Editor
             }
         }
 
-        public static void BuildElements(SerializedObject serializedObject, VisualElement rootElement, object target, Func<string, SerializedProperty> findPropertyFunc, Func<object> getCurrentTarget = null)
+        public static void BuildElements(SerializedObject serializedObject, VisualElement rootElement, object target, Func<string, SerializedProperty> findPropertyFunc, Func<object> getCurrentTarget = null, SearchableAttribute searchOptions = null)
         {
             if (target == null) return;
 
+            if (target.GetType().GetCustomAttribute<TypeInfoBoxAttribute>(true) is { } info)
+                rootElement.Add(new HelpBox(info.Message, HelpBoxMessageType.Info));
+
             var rootNode = BuildInspectorNode(target.GetType());
             rootNode.VisualElement = rootElement;
-            BuildNodeElements(rootNode, serializedObject, target, findPropertyFunc, getCurrentTarget);
+            searchOptions ??= target.GetType().GetCustomAttribute<SearchableAttribute>(true);
+            var search = searchOptions != null ? new InspectorSearch(searchOptions) : null;
+            if (search != null) rootElement.Add(search);
+            BuildNodeElements(rootNode, serializedObject, target, findPropertyFunc, getCurrentTarget, search);
             PrefabConditionalElement.SetInspectorTargets(rootElement, serializedObject, target);
         }
 
@@ -317,7 +325,7 @@ namespace Alchemy.Editor
             SerializedObject serializedObject,
             object target,
             Func<string, SerializedProperty> findPropertyFunc,
-            Func<object> getCurrentTarget)
+            Func<object> getCurrentTarget, InspectorSearch search)
         {
             foreach (var item in EnumerateOrderedSiblings(node))
             {
@@ -330,15 +338,15 @@ namespace Alchemy.Editor
                     }
                     else
                     {
-                        child.VisualElement = child.Drawer.CreateRootElement(child.Name, target, getCurrentTarget);
+                        child.VisualElement = child.Drawer.CreateBoundRoot(child.Name, target, getCurrentTarget, serializedObject, findPropertyFunc);
                         node.VisualElement.Add(child.VisualElement);
                     }
 
-                    BuildNodeElements(child, serializedObject, target, findPropertyFunc, getCurrentTarget);
+                    BuildNodeElements(child, serializedObject, target, findPropertyFunc, getCurrentTarget, search);
                     continue;
                 }
 
-                AddMemberElement(node, item.Member, item.Groups, serializedObject, target, findPropertyFunc);
+                AddMemberElement(node, item.Member, item.Groups, serializedObject, target, findPropertyFunc, search);
             }
         }
 
@@ -348,8 +356,11 @@ namespace Alchemy.Editor
             GroupLayout[] groups,
             SerializedObject serializedObject,
             object target,
-            Func<string, SerializedProperty> findPropertyFunc)
+            Func<string, SerializedProperty> findPropertyFunc, InspectorSearch search)
         {
+            if (node.Drawer is Drawers.ToggleGroupDrawer && member.Name == node.Name) return;
+            if (member.DeclaringType?.FullName == "UnityEngine.Networking.NetworkBehaviour" &&
+                target?.GetType().IsDefined(typeof(HideNetworkBehaviourFieldsAttribute), true) == true) return;
             // Exclude if member has HideInInspector attribute
             // but not "m_SerializedDataModeController" on EditorWindow
             // (Unity added HideInInspector here in 2022.3.23f1)
@@ -404,8 +415,9 @@ namespace Alchemy.Editor
 
             var e = node.Drawer?.GetGroupElement(GetLeafGroupAttribute(groups));
 
-            if (e == null) node.VisualElement.Add(element);
-            else e.Add(element);
+            var container = e ?? node.VisualElement;
+            if (search == null) container.Add(element);
+            else container.Add(search.Track(element, ObjectNames.NicifyVariableName(member.Name), () => findPropertyFunc(member.Name)));
             AlchemyAttributeDrawer.ExecutePropertyDrawers(serializedObject, property, target, member, element);
         }
 
@@ -446,7 +458,7 @@ namespace Alchemy.Editor
         {
             if (member is MethodInfo methodInfo)
             {
-                return methodInfo.HasCustomAttribute<ButtonAttribute>();
+                return methodInfo.HasCustomAttribute<ButtonAttribute>() || methodInfo.HasCustomAttribute<OnInspectorGUIAttribute>();
             }
 
             if (member.HasCustomAttribute<HideInInspector>() && member.Name != "m_SerializedDataModeController")
@@ -558,10 +570,14 @@ namespace Alchemy.Editor
             switch (memberInfo)
             {
                 case MethodInfo methodInfo:
+                    if (methodInfo.HasCustomAttribute<OnInspectorGUIAttribute>())
+                        return Drawers.InspectorPresentation.Callback(target, methodInfo.Name);
                     if (methodInfo.HasCustomAttribute<ButtonAttribute>())
                     {
                         return new MethodButton(target, methodInfo);
                     }
+                    if (methodInfo.HasCustomAttribute<OnInspectorInitAttribute>() || methodInfo.HasCustomAttribute<OnInspectorDisposeAttribute>())
+                        return new VisualElement();
                     break;
                 case FieldInfo:
                 case PropertyInfo:
@@ -642,7 +658,8 @@ namespace Alchemy.Editor
                         var reflected = new ReflectionField(target, memberInfo);
                         // Reflected enum accessors reference one owner. Serialized fields use a
                         // separate binding that can preserve each selected object's flag bits.
-                        if (EnumValueElement.IsRequested(memberInfo) && serializedObject?.targetObjects.Length > 1)
+                        if ((EnumValueElement.IsRequested(memberInfo) || memberInfo.IsDefined(typeof(TableMatrixAttribute), true)) &&
+                            serializedObject?.targetObjects.Length > 1)
                             reflected.SetEnabled(false);
                         return reflected;
                     }

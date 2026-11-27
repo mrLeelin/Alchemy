@@ -16,6 +16,7 @@ namespace Alchemy.Editor.Elements
         {
             Assert.IsTrue(property.propertyType == SerializedPropertyType.ObjectReference);
             boundProperty = property;
+            settings = property.GetAttribute<InlineEditorAttribute>() ?? new InlineEditorAttribute();
 
             style.minHeight = EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
 
@@ -28,6 +29,7 @@ namespace Alchemy.Editor.Elements
             InternalAPIHelper.SetAcceptClicksIfDisabled(clickable, true);
 
             foldout.BindProperty(property);
+            if (settings.Expanded) foldout.value = true;
 
             inspectorContainer = new VisualElement();
 
@@ -58,6 +60,7 @@ namespace Alchemy.Editor.Elements
         }
 
         readonly SerializedProperty boundProperty;
+        readonly InlineEditorAttribute settings;
         readonly Foldout foldout;
         readonly VisualElement inspectorContainer;
         readonly ObjectField field;
@@ -117,15 +120,41 @@ namespace Alchemy.Editor.Elements
             var toggle = foldout.Q<Toggle>();
 
             isNull = reference == null;
-            toggle.style.display = isNull ? DisplayStyle.None : DisplayStyle.Flex;
+            bool hideField = settings.ObjectFieldMode == InlineEditorObjectFieldModes.CompletelyHidden ||
+                settings.ObjectFieldMode == InlineEditorObjectFieldModes.Hidden && !isNull;
+            field.style.display = hideField ? DisplayStyle.None : DisplayStyle.Flex;
+            toggle.style.display = isNull || hideField ? DisplayStyle.None : DisplayStyle.Flex;
+            foldout.style.display = hideField ? DisplayStyle.None : DisplayStyle.Flex;
+            if (settings.ObjectFieldMode == InlineEditorObjectFieldModes.Boxed)
+            {
+                var border = new UnityEngine.Color(.45f, .45f, .45f, .5f);
+                style.borderLeftColor = style.borderRightColor = style.borderBottomColor = style.borderTopColor = border;
+                style.borderLeftWidth = style.borderRightWidth = style.borderBottomWidth = style.borderTopWidth = 1;
+            }
             if (!isNull)
             {
                 foldout.Add(new VisualElement() { style = { height = EditorGUIUtility.standardVerticalSpacing } });
                 var so = new SerializedObject(reference);
                 inlineSerializedObject = so;
-                InspectorHelper.BuildElements(so, inspectorContainer, so.targetObject, name => so.FindProperty(name));
-                inspectorContainer.Bind(so);
-                foldout.Add(inspectorContainer);
+                if (settings.DrawHeader) inspectorContainer.Add(new Label(reference.name + " (" + reference.GetType().Name + ")"));
+                if (settings.DrawGUI)
+                {
+                    InspectorHelper.BuildElements(so, inspectorContainer, so.targetObject, name => so.FindProperty(name));
+                    inspectorContainer.Bind(so);
+                }
+                if (settings.DrawPreview)
+                {
+                    var preview = new Image { scaleMode = UnityEngine.ScaleMode.ScaleToFit };
+                    preview.style.height = Math.Max(16, settings.PreviewHeight);
+                    inspectorContainer.Add(preview);
+                    preview.schedule.Execute(() =>
+                    {
+                        if (reference) preview.image = AssetPreview.GetAssetPreview(reference) ?? AssetPreview.GetMiniThumbnail(reference);
+                    }).Every(100).Until(() => !reference || !AssetPreview.IsLoadingAssetPreview(reference.GetInstanceID()));
+                }
+                // Hidden object selectors must still draw their data even if Unity restores a collapsed foldout binding.
+                if (hideField) Add(inspectorContainer);
+                else foldout.Add(inspectorContainer);
             }
         }
 
@@ -137,6 +166,7 @@ namespace Alchemy.Editor.Elements
             // first; child detach callbacks must still see a live SerializedObject.
             inspectorContainer.Unbind();
             inspectorContainer.Clear();
+            inspectorContainer.RemoveFromHierarchy();
             foldout.Clear();
             inlineSerializedObject.Dispose();
             inlineSerializedObject = null;

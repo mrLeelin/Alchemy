@@ -111,7 +111,7 @@ namespace Alchemy.Editor.Drawers
             return root;
         }
 
-        static void BindTitle(Label header, string expression, Func<object> getCurrentTarget, Type targetType)
+        internal static void BindTitle(Label header, string expression, Func<object> getCurrentTarget, Type targetType)
         {
             string name = expression.Substring(1);
             var getter = ReflectionHelper.GetNamedValueGetter(targetType, name);
@@ -237,6 +237,14 @@ namespace Alchemy.Editor.Drawers
     public sealed class FoldoutGroupDrawer : AlchemyGroupDrawer
     {
         bool? initialExpanded;
+
+        internal override VisualElement CreateRootElement(string label, object target, Func<object> getCurrentTarget)
+        {
+            var root = CreateRootElement(label);
+            if (target != null && label.StartsWith("$", StringComparison.Ordinal))
+                BoxGroupDrawer.BindTitle(root.Q<Toggle>().Q<Label>(), label, getCurrentTarget ?? (() => target), target.GetType());
+            return root;
+        }
 
         internal override void RegisterDeclaration(PropertyGroupAttribute declaration)
         {

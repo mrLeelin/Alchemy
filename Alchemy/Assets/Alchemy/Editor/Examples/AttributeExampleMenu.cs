@@ -106,88 +106,73 @@ namespace Alchemy.Editor.Examples
 
         static IEnumerable<ExamplePage> GetAdditionalPages()
         {
-            yield return new ExamplePage("Collections", "Table Column Width", "Alchemy list rows have no table columns. The fork's DictionaryDrawerSettings provides KeyColumnWidth for dictionary keys.", Attributes + "list-view-settings.html");
+            yield return new ExamplePage("Collections", "Table Column Width", "Expand List to see a fixed-width icon column and a resizable name column. Drag the boundary in the table header to change its width.", null, typeof(TableWidthExample));
 
             yield return new ExamplePage("Conditionals", "Disable In Editor Mode", "Alchemy's DisableInEditMode locks the field until Play Mode starts.", Attributes + "disable-in-edit-mode.html", typeof(DisableInEditModeExample));
-            yield return new ExamplePage("Conditionals", "Disable In Inline Editors", "Alchemy does not expose the inline-inspector context to a field condition.", null);
+            yield return new ExamplePage("Conditionals", "Disable In Inline Editors", "Expand the reference and open its Inspector to compare the locked field with the standalone object.", null, typeof(InlineContextExample)) { SingleExampleTitle = "Disable In Inline Editor" };
             yield return new ExamplePage("Conditionals", "Hide In Editor Mode", "Alchemy's HideInEditMode shows the field only in Play Mode.", Attributes + "hide-in-edit-mode.html", typeof(HideInEditModeExample));
-            yield return new ExamplePage("Conditionals", "Show In Inline Editors", "Alchemy has no field condition for detecting an inline inspector. InlineEditor embeds an object's Inspector.", Attributes + "inline-editor.html");
-            yield return new ExamplePage("Conditionals", "Show If Group", "Alchemy can apply ShowIf to individual members. Hiding a group header and its entire contents together requires a group drawer.", Attributes + "show-if.html");
+            yield return new ExamplePage("Conditionals", "Show In Inline Editors", "Compare the fields visible inside an inline object with the same object in a standalone Inspector.", null, typeof(InlineContextExample));
+            yield return new ExamplePage("Conditionals", "Show If Group", "Show a group and its nested controls when a named Boolean or comparison matches.", null, typeof(ShowGroupExample));
 
-            yield return new ExamplePage("Groups", "Title Group", "Organize fields, buttons and nested groups beneath a shared title and separator.", null, typeof(BigTitleGroupExample));
-            yield return new ExamplePage("Groups", "Toggle Group", "A boolean and ShowIf can control individual fields. Alchemy does not supply a group header with an integrated toggle.", Attributes + "show-if.html");
-            yield return new ExamplePage("Groups", "Vertical Group", "Stack content in a column. Two VerticalGroup columns within a HorizontalGroup divide the available width equally.", null, typeof(MultipleStackedBoxesExample));
+            yield return new ExamplePage("Groups", "Title Group", "Organize fields, buttons and nested groups beneath a shared title and separator.", null, typeof(SectionTitleExample), typeof(BigTitleGroupExample), typeof(MultipleStackedBoxesExample));
+            yield return new ExamplePage("Groups", "Toggle Group", "The checkbox changes the stored Boolean. The arrow expands the group independently.", null, typeof(ToggleSectionsExample));
+            yield return new ExamplePage("Groups", "Vertical Group", "Stack content in a column. Two VerticalGroup columns within a HorizontalGroup divide the available width equally.", null, typeof(ColumnsExample), typeof(MultipleStackedBoxesExample));
 
-            yield return new ExamplePage("Numbers", "Max Value", "Use ValidateInput to report a value above the maximum. Values are validated without clamping.", Attributes + "validate-input.html", typeof(MaximumExample));
-            yield return new ExamplePage("Numbers", "Min Max Slider", "Unity Range edits one numeric value. Alchemy has no built-in two-handle Vector2 min/max slider.", null);
-            yield return new ExamplePage("Numbers", "Min Value", "Unity's Min attribute enforces the minimum on a serialized numeric field.", UnityApi + "MinAttribute.html", typeof(MinimumExample));
+            yield return new ExamplePage("Numbers", "Max Value", "Clamp an edited number or each component of a vector to an upper limit.", "package:Documentation~/NumericControls.html#max-value", typeof(NumericLimitsExample));
+            yield return new ExamplePage("Numbers", "Min Max Slider", "Edit both ends of a Vector2 range with two handles and optional number fields.", "package:Documentation~/NumericControls.html#min-max-slider", typeof(NumericMinMaxSliderExample));
+            yield return new ExamplePage("Numbers", "Min Value", "Clamp an edited number or each component of a vector to a lower limit.", "package:Documentation~/NumericControls.html#min-value", typeof(NumericLimitsExample));
             yield return new ExamplePage("Numbers", "Progress Bar", "Display and edit a numeric value as a horizontal bar.\nUse a continuous fill to show a character’s health, or split the bar into segments to show occupied inventory slots.", "package:Documentation~/InspectorExamples.html#progress-bar", typeof(ProgressBarExample));
-            yield return new ExamplePage("Numbers", "Property Range", "Unity's Range supplies a slider for a serialized float or int field. This does not expose a C# property.", UnityApi + "RangeAttribute.html", typeof(RangeSliderExample));
-            yield return new ExamplePage("Numbers", "Unit", "Alchemy has no built-in unit conversion attribute or editable unit selector.", null);
-            yield return new ExamplePage("Numbers", "Wrap", "Alchemy has no built-in numeric wrap attribute. Implement wrapping in the setter or an explicit value-change callback when required.", null);
+            yield return new ExamplePage("Numbers", "Property Range", "Edit a field or writable property with a bounded slider. Bounds can come from other members.", "package:Documentation~/NumericControls.html#property-range", typeof(NumericPropertyRangeExample));
+            yield return new ExamplePage("Numbers", "Unit", "Type a quantity such as 6 lb, or right-click to choose another display unit. The stored unit is preserved.", "package:Documentation~/NumericControls.html#unit", typeof(NumericUnitExample));
+            yield return new ExamplePage("Numbers", "Wrap", "Wrap numbers and individual vector components that move outside the specified interval.", "package:Documentation~/NumericControls.html#wrap", typeof(NumericWrapExample));
 
-            yield return new ExamplePage("Type Specifics", "Asset List", "AssetsOnly restricts individual references. Alchemy does not automatically enumerate project assets into a collection.", Attributes + "assets-only.html");
-            yield return new ExamplePage("Type Specifics", "Asset Selector", "Alchemy's AssetsOnly object field uses Unity's asset picker. Odin's configurable selector and asset filters require a separate provider.", Attributes + "assets-only.html", typeof(AssetsOnlyExample));
+            yield return new ExamplePage("Type Specifics", "Asset List", "Browse matching project assets or populate a serialized array or list. Previous and next select a single asset.", null, typeof(InspectorAssetListExample));
+            yield return new ExamplePage("Type Specifics", "Asset Selector", "Choose project assets by type, folder or AssetDatabase search filter.", null, typeof(InspectorAssetSelectorExample));
             yield return new ExamplePage("Type Specifics", "Child Game Objects Only", "Alchemy uses ChildObjectsOnly. Save the component and attach it in a scene to validate descendants against the owner.", Attributes + "child-objects-only.html", typeof(ChildObjectsExample));
-            yield return new ExamplePage("Type Specifics", "Color Palette", "Unity's Color field provides its standard color picker. Shared named Inspector palettes have no built-in Alchemy drawer.", null);
-            yield return new ExamplePage("Type Specifics", "Display As String", "Expose a formatted read-only string property with ShowInInspector. Other object values retain their ordinary Inspector controls.", Attributes + "show-in-inspector.html", typeof(FormattedValueExample));
-            yield return new ExamplePage("Type Specifics", "File Path", "Alchemy has no built-in file browser for string fields.", null);
-            yield return new ExamplePage("Type Specifics", "Folder Path", "Alchemy has no built-in folder browser for string fields.", null);
-            yield return new ExamplePage("Type Specifics", "Hide In Inline Editors", "Alchemy has no built-in condition for hiding a field only inside an inline inspector.", null);
-            yield return new ExamplePage("Type Specifics", "Hide In Tables", "Alchemy has no general-purpose TableList column drawer to hide a column.", null);
-            yield return new ExamplePage("Type Specifics", "Hide Mono Script", "Place Alchemy's HideScriptField on the inspected type to remove the script reference at the top of the Inspector.", Attributes + "hide-script-field.html", typeof(ScriptFieldExample));
-            yield return new ExamplePage("Type Specifics", "Hide Network Behaviour Fields", "Alchemy does not special-case fields inherited from network behaviour types.", null);
-            yield return new ExamplePage("Type Specifics", "Hide Reference Object Picker", "Alchemy's SerializeReference selector supports choosing a concrete type. A per-member switch for hiding just the picker is not provided.", Guides + "serialize-reference.html");
-            yield return new ExamplePage("Type Specifics", "Multi Line Property", "Unity's Multiline configures the text field height of a serialized string. A C# property needs its own drawing and storage.", UnityApi + "MultilineAttribute.html", typeof(MultilineExample));
-            yield return new ExamplePage("Type Specifics", "Preview Field", "Alchemy uses Preview to display an asset thumbnail with the reference field.", Attributes + "preview.html", typeof(PreviewExample));
-            yield return new ExamplePage("Type Specifics", "Polymorphic Drawer Settings", "Alchemy uses Unity SerializeReference and a concrete-type selector. It does not offer Odin's polymorphic drawer options.", Guides + "serialize-reference.html", typeof(SerializeReferenceExample));
-            yield return new ExamplePage("Type Specifics", "Type Drawer Settings", "Alchemy has no corresponding attribute for configuring how System.Type itself is drawn.", null);
-            yield return new ExamplePage("Type Specifics", "Toggle", "Alchemy has no dedicated toggle header that pairs a controlling boolean with another object's inspector.", null);
-            yield return new ExamplePage("Type Specifics", "Toggle Left", "Alchemy draws booleans using Unity's Inspector toggle. The dedicated Odin left-aligned control is not supplied.", null);
+            yield return new ExamplePage("Type Specifics", "Color Palette", "Pick colors from a shared palette, select a named palette or edit its swatches in Project Settings.", null, typeof(InspectorPaletteExample));
+            yield return new ExamplePage("Type Specifics", "Display As String", "Format a value as read-only text. Choose wrapping, rich text, alignment and font size.", null, typeof(FormattedValueExample));
+            yield return new ExamplePage("Type Specifics", "File Path", "Browse or drop a file. Configure relative and absolute paths, file extensions and existence checks.", null, typeof(InspectorFilePathExample));
+            yield return new ExamplePage("Type Specifics", "Folder Path", "Browse or drop a directory, optionally relative to a parent folder.", null, typeof(InspectorFolderPathExample));
+            yield return new ExamplePage("Type Specifics", "Hide In Inline Editors", "The standalone-only field is hidden inside the nested object Inspector.", null, typeof(InlineContextExample));
+            yield return new ExamplePage("Type Specifics", "Hide In Tables", "Expand Item and Table. Internal Id is visible on an individual record and omitted from table columns.", null, typeof(HiddenColumnExample));
+            yield return new ExamplePage("Type Specifics", "Hide Mono Script", "Place Alchemy's HideScriptField on the inspected type to remove the script reference at the top of the Inspector.", Attributes + "hide-script-field.html", typeof(ScriptFieldExample)) { SingleExampleTitle = "Hide Mono Script" };
+            yield return new ExamplePage("Type Specifics", "Hide Network Behaviour Fields", "Hides members declared by the legacy UnityEngine.Networking.NetworkBehaviour base on marked classes. The reference gallery has no example for this attribute.", null);
+            yield return new ExamplePage("Type Specifics", "Hide Reference Object Picker", "Hide the concrete-type picker of a managed reference while retaining its editable fields.", null, typeof(InspectorReferencePickerExample));
+            yield return new ExamplePage("Type Specifics", "Multi Line Property", "Compare Unity's multiline fields with a multiline editor for a writable string property.", null, typeof(MultilineExample));
+            yield return new ExamplePage("Type Specifics", "Preview Field", "Alchemy uses Preview to display an asset thumbnail with the reference field.", Attributes + "preview.html", typeof(PreviewExample)) { SingleExampleTitle = "Preview Field" };
+            yield return new ExamplePage("Type Specifics", "Polymorphic Drawer Settings", "Control the base-type caption or lock replacement of an assigned SerializeReference value.", null, typeof(InspectorPolymorphicSettingsExample));
+            yield return new ExamplePage("Type Specifics", "Type Drawer Settings", "Choose a System.Type from a searchable menu. Limit choices by base type or include interfaces, generic or abstract types.", null, typeof(InspectorTypeSettingsExample));
+            yield return new ExamplePage("Type Specifics", "Toggle", "Expand the object and use its boolean member to enable or disable its child settings.", null, typeof(InspectorToggleExample));
+            yield return new ExamplePage("Type Specifics", "Toggle Left", "Put the checkbox before its label and use it to enable other members.", null, typeof(InspectorToggleLeftExample));
 
-            yield return new ExamplePage("Validation", "Disallow Modifications In", "Prefab conditions can disable a control in selected contexts. They only affect that Inspector's editing interface.", Attributes + "disable-in.html", typeof(DisableInExample));
-            yield return new ExamplePage("Validation", "Range", "Apply Unity's Range to a serialized number to edit it using a bounded slider.", UnityApi + "RangeAttribute.html", typeof(RangeSliderExample));
+            yield return new ExamplePage("Validation", "Disallow Modifications In", "Protect a field in selected prefab contexts. Attach the exported component to exercise the six contexts and view flagged prefab overrides.", null, typeof(InspectorProtectedFieldsExample));
+            yield return new ExamplePage("Validation", "Range", "Use a slider for a serialized field, writable property, or range provided by another member.", "package:Documentation~/NumericControls.html#property-range", typeof(NumericPropertyRangeExample));
 
-            yield return new ExamplePage("Misc", "Custom Context Menu", "Alchemy has no per-member context menu attribute. Custom drawers can register their own UI Toolkit menu.", null);
-            yield return new ExamplePage("Misc", "Disable Context Menu", "Alchemy has no per-member attribute for suppressing Unity's Inspector context menu.", null);
-            yield return new ExamplePage("Misc", "Draw With Unity", "Alchemy's DisableAlchemyEditor selects the default inspector for a class, or the default Unity property field for an individual field.", Attributes + "disable-alchemy-editor.html", typeof(UnityDrawerExample));
-            yield return new ExamplePage("Misc", "Hide Duplicate Reference Box", "Alchemy has no shared-object reference box with this per-member visibility option.", null);
-            yield return new ExamplePage("Misc", "Info Box", "Alchemy's HelpBox places a message above the decorated field.", Attributes + "help-box.html", typeof(HelpBoxExample));
-            yield return new ExamplePage("Misc", "Inline Property", "Alchemy's InlineGroup places separate members in an undecorated container. Flattening an arbitrary nested object into its parent layout requires a custom drawer.", Attributes + "inline-group.html");
-            yield return new ExamplePage("Misc", "On Collection Changed", "For Unity lists, OnListViewChanged supplies callbacks for value changes, additions, removals and reordering. It does not provide Odin's before/after context or dictionary operation callbacks.", Attributes + "on-list-view-changed.html", typeof(ListCallbackExample));
-            yield return new ExamplePage("Misc", "On Inspector Dispose", "Alchemy's OnInspectorDestroy runs when its Editor is destroyed. It applies to a method on the inspected type.", Attributes + "on-inspector-destroy.html", typeof(InspectorLifecycleExample));
-            yield return new ExamplePage("Misc", "On Inspector GUI", "Alchemy has no method attribute for per-repaint IMGUI. UI Toolkit supports custom drawers and editors.", Guides + "creating-custom-attribute.html");
-            yield return new ExamplePage("Misc", "On Inspector Init", "Alchemy's OnInspectorEnable runs when its Editor is enabled. It applies to a method on the inspected type.", Attributes + "on-inspector-enable.html", typeof(InspectorLifecycleExample));
-            yield return new ExamplePage("Misc", "On State Update", "Alchemy has no arbitrary per-member Inspector state-update attribute.", null);
-            yield return new ExamplePage("Misc", "Type Selector Settings", "Alchemy offers a concrete-type selector on SerializeReference fields. Per-member picker options from Odin are not available.", Guides + "serialize-reference.html", typeof(SerializeReferenceExample));
-            yield return new ExamplePage("Misc", "Type Registry Item", "Alchemy has no attribute for registering named or grouped types in an Odin-style type registry.", null);
-            yield return new ExamplePage("Misc", "Property Tooltip", "Unity's Tooltip supplies hover text on a serialized field.", UnityApi + "TooltipAttribute.html", typeof(TooltipExample));
-            yield return new ExamplePage("Misc", "Suffix Label", "Alchemy's LabelText changes the field label. It does not draw an independent suffix after an editable value.", Attributes + "label-text.html");
+            yield return new ExamplePage("Misc", "Custom Context Menu", "Right-click the number and choose an action by name. Changes made by a menu action can be undone.", null, typeof(CustomContextMenuExample));
+            yield return new ExamplePage("Misc", "Disable Context Menu", "Disable Alchemy context actions on a field or its collection entries while preserving Unity's native menus.", null, typeof(DisableContextMenuExample));
+            yield return new ExamplePage("Misc", "Draw With Unity", "Alchemy's DisableAlchemyEditor selects the default inspector for a class, or the default Unity property field for an individual field.", Attributes + "disable-alchemy-editor.html", typeof(UnityDrawerExample)) { SingleExampleTitle = "Draw With Unity" };
+            yield return new ExamplePage("Misc", "Hide Duplicate Reference Box", "Compare two references to the same managed object. The marked field displays the shared object's fields directly.", null, typeof(DuplicateReferenceExample));
+            yield return new ExamplePage("Misc", "Info Box", "Display information, a warning, an error or a plain message above a field.", Attributes + "help-box.html", typeof(InfoMessagesExample));
+            yield return new ExamplePage("Misc", "Inline Property", "Place the children of a serialized structure next to its label. Set a child label width for compact numeric coordinates.", null, typeof(InlinePropertyExample));
+            yield return new ExamplePage("Misc", "On Collection Changed", "For Unity lists, OnListViewChanged supplies callbacks for value changes, additions, removals and reordering. It does not provide Odin's before/after context or dictionary operation callbacks.", Attributes + "on-list-view-changed.html", typeof(ListCallbackExample)) { SingleExampleTitle = "On Collection Changed" };
+            yield return new ExamplePage("Misc", "On Inspector Dispose", "Changing the managed reference or closing the inspector detaches its controls and invokes their dispose callbacks.", null, typeof(MemberDisposeExample));
+            yield return new ExamplePage("Misc", "On Inspector GUI", "Insert an IMGUI callback before or after a field, or place a parameterless drawing method directly in the Inspector.", null, typeof(InspectorGUIExample));
+            yield return new ExamplePage("Misc", "On Inspector Init", "The callback runs when its inspector element is attached. Close and reopen the page to read a fresh opening time.", null, typeof(MemberInitExample));
+            yield return new ExamplePage("Misc", "On State Update", "Use a named member returning InspectorMemberState to control expansion, visibility or editability as the inspector changes.", null, typeof(LinkedStateExample), typeof(ExpandedStateExample), typeof(VisibleStateExample));
+            yield return new ExamplePage("Misc", "Type Selector Settings", "Choose display categories and namespaces, allow clearing a type, or filter choices using a named predicate.", null, typeof(TypeSelectorExample));
+            yield return new ExamplePage("Misc", "Type Registry Item", "Assign a display name and category to your type in the selector. Open Painting Item to choose a brush or eraser.", null, typeof(TypeRegistryExample));
+            yield return new ExamplePage("Misc", "Property Tooltip", "Show a hover hint on a field, property or button. Prefix a member name with $ to read changing text.", null, typeof(PropertyTooltipExample));
+            yield return new ExamplePage("Misc", "Suffix Label", "Place explanatory text beside a field, or overlay it inside the input area. A named member can supply the text.", null, typeof(SuffixLabelExample));
 
-            yield return new ExamplePage("Meta", "Suppress Invalid Error", "Alchemy has no corresponding per-member attribute for suppressing invalid-attribute diagnostics.", null);
+            yield return new ExamplePage("Meta", "Suppress Invalid Error", "Compare a Range used on a string with a suppressed string field. The latter falls back to ordinary text editing.", null, typeof(SuppressInvalidExample));
 
             yield return new ExamplePage("Unity", "Multiline", "Use Unity's Multiline to show several lines for a serialized string.", UnityApi + "MultilineAttribute.html", typeof(MultilineExample));
             yield return new ExamplePage("Unity", "Space", "Unity's Space inserts vertical space before a serialized field.", UnityApi + "SpaceAttribute.html", typeof(SpaceExample));
-            yield return new ExamplePage("Unity", "Text Area", "Unity's TextArea grows a serialized string field between the selected minimum and maximum line counts.", UnityApi + "TextAreaAttribute.html", typeof(TextAreaExample));
+            yield return new ExamplePage("Unity", "Text Area", "Compare a growing text area with a fixed-height multiline field on a serialized string.", UnityApi + "TextAreaAttribute.html", typeof(MultilineExample));
 
-            yield return new ExamplePage("Debug", "Show Drawer Chain", "Alchemy has no Inspector attribute for displaying its active drawer chain.", null);
-            yield return new ExamplePage("Debug", "Show Property Resolver", "Alchemy has no Inspector attribute for displaying property resolver diagnostics.", null);
+            yield return new ExamplePage("Debug", "Show Drawer Chain", "Display the actual Alchemy field element and decorator drawer types resolved for the member.", null, typeof(ShowDrawerChainExample));
+            yield return new ExamplePage("Debug", "Show Property Resolver", "Show how the member is read, including the Unity serialized path or reflected member kind.", null, typeof(ShowResolverExample));
         }
-    }
-
-    [HideScriptField]
-    internal sealed class MaximumExample : ScriptableObject
-    {
-        [ValidateInput(nameof(WithinBudget), "The budget must be 100 or less.")]
-        public int Budget = 110;
-
-        bool WithinBudget(int value) => value <= 100;
-    }
-
-    [HideScriptField]
-    internal sealed class MinimumExample : ScriptableObject
-    {
-        [Min(1)] public int Capacity = 8;
     }
 
     [HideScriptField]
@@ -196,11 +181,14 @@ namespace Alchemy.Editor.Examples
         [Range(0, 1)] public float Volume = 0.75f;
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Display As String")]
     internal sealed class FormattedValueExample : ScriptableObject
     {
         public float Seconds = 1.5f;
-        [ShowInInspector] public string Duration => Seconds.ToString("0.00") + " s";
+        [DisplayAsString] public Color SomeColor = Color.cyan;
+        [ShowInInspector, DisplayAsString(Format = "0.00 s")] public float Duration => Seconds;
+        [DisplayAsString(false)] public string SingleLine = "A long value stays on one line.";
+        [HideLabel, DisplayAsString(true, 18, TextAlignment.Center, true)] public string Rich = "A <b>large</b> centered heading";
     }
 
     [HideScriptField]
@@ -209,10 +197,12 @@ namespace Alchemy.Editor.Examples
         public int Score = 5;
     }
 
-    [HideScriptField]
+    [HideScriptField, ExampleTab("Multi Line Property")]
     internal sealed class MultilineExample : ScriptableObject
     {
         [Multiline(3)] public string Notes = "First line\nSecond line";
+        [TextArea(2, 5)] public string TextArea;
+        [ShowInInspector, MultiLineProperty(4)] public string EditableNotes { get => Notes; set => Notes = value; }
     }
 
     [HideScriptField]
@@ -224,7 +214,8 @@ namespace Alchemy.Editor.Examples
     [HideScriptField]
     internal sealed class UnityDrawerExample : ScriptableObject
     {
-        [DisableAlchemyEditor] public Vector3 Position;
+        public GameObject ObjectDrawnWithAlchemy;
+        [DisableAlchemyEditor] public GameObject ObjectDrawnWithUnity;
     }
 
     [HideScriptField]

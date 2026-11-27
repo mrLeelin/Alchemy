@@ -34,6 +34,15 @@ namespace Alchemy.Editor.Examples
         public string Description { get; }
         public string Documentation { get; }
         public Type[] Examples { get; }
+        internal string SingleExampleTitle { get; set; }
+
+        internal string TabTitle(int index)
+        {
+            var type = Examples[index];
+            return (Examples.Length == 1 ? SingleExampleTitle : null)
+                ?? type.GetCustomAttribute<ExampleTabAttribute>()?.Title
+                ?? ObjectNames.NicifyVariableName(type.Name.Replace("Example", ""));
+        }
     }
 
     internal sealed class ExamplePreviewEditor : AlchemyEditor { }
@@ -193,13 +202,12 @@ namespace Alchemy.Editor.Examples
             tabIndex = index;
             for (int t = 0; t < page.Examples.Length; t++)
             {
-                var type = page.Examples[t];
                 int next = t;
                 var button = new Button(() => SelectTab(next));
                 button.AddToClassList("example-tab");
                 button.EnableInClassList("selected", t == index);
                 button.Add(new Image { image = EditorGUIUtility.IconContent("cs Script Icon").image, pickingMode = PickingMode.Ignore });
-                button.Add(new Label(type.GetCustomAttribute<ExampleTabAttribute>()?.Title ?? ObjectNames.NicifyVariableName(type.Name.Replace("Example", ""))));
+                button.Add(new Label(page.TabTitle(t)));
                 tabs.Add(button);
             }
             source = null;
@@ -222,7 +230,7 @@ namespace Alchemy.Editor.Examples
                 if (page.Name == "Box Group") ConfigureBoxPreview(inspector);
                 source = ExampleSource.For(type);
             }
-            else inspectorScroll.Add(new HelpBox(page.Description, HelpBoxMessageType.Info));
+            else inspectorScroll.Add(new HelpBox("No examples available.", HelpBoxMessageType.Info));
             UpdateSource();
         }
 

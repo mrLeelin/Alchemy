@@ -33,7 +33,7 @@ namespace Alchemy.Inspector
     /// </remarks>
     /// <alchemy-attr-category>Conditionals</alchemy-attr-category>
     [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Method)]
-    public sealed class HideInAttribute : Attribute
+    public class HideInAttribute : Attribute
     {
         public HideInAttribute(PrefabKind prefabKind) => PrefabKind = prefabKind;
 
@@ -74,7 +74,7 @@ namespace Alchemy.Inspector
     /// </remarks>
     /// <alchemy-attr-category>Conditionals</alchemy-attr-category>
     [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Method)]
-    public sealed class DisableInAttribute : Attribute
+    public class DisableInAttribute : Attribute
     {
         public DisableInAttribute(PrefabKind prefabKind) => PrefabKind = prefabKind;
 

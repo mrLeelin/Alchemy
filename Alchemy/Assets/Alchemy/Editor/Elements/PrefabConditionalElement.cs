@@ -49,13 +49,13 @@ namespace Alchemy.Editor.Elements
                         showIn = show.PrefabKind;
                         break;
                     case HideInAttribute hide:
-                        hideIn = hide.PrefabKind;
+                        hideIn |= hide.PrefabKind;
                         break;
                     case EnableInAttribute enable:
                         enableIn = enable.PrefabKind;
                         break;
                     case DisableInAttribute disable:
-                        disableIn = disable.PrefabKind;
+                        disableIn |= disable.PrefabKind;
                         break;
                 }
             }
