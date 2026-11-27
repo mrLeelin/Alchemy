@@ -25,12 +25,14 @@ namespace Alchemy.Editor.Elements
         }
 
         public static bool HasValueControl(MemberInfo member) =>
-            ValueDropdownSource.GetAttribute(member) != null || EnumValueElement.IsRequested(member) || IsPagedList(member);
+            ValueDropdownSource.GetAttribute(member) != null || EnumValueElement.IsRequested(member) ||
+            ProgressBarElement.IsRequested(member) || IsPagedList(member);
 
         static bool TryGetValueControl(MemberInfo member, out ValueDropdownAttribute dropdown)
         {
             dropdown = ValueDropdownSource.GetAttribute(member);
-            return (dropdown != null || EnumValueElement.IsRequested(member) || IsPagedList(member)) && !member.IsDefined(typeof(DisableAlchemyEditorAttribute), true);
+            return (dropdown != null || EnumValueElement.IsRequested(member) || ProgressBarElement.IsRequested(member) ||
+                IsPagedList(member)) && !member.IsDefined(typeof(DisableAlchemyEditorAttribute), true);
         }
 
         public static bool TryCreateSerialized(SerializedProperty property, Type type, MemberInfo member, out VisualElement element)
@@ -94,6 +96,8 @@ namespace Alchemy.Editor.Elements
         static VisualElement Create(ValueDropdownBinding binding, ValueDropdownAttribute attribute, string label)
         {
             if (binding.IsCollection) return new ValueDropdownCollectionElement(binding, attribute, label);
+            if (attribute == null && binding.Member.GetCustomAttribute<ProgressBarAttribute>() is { } bar)
+                return new ProgressBarElement(binding, bar, label);
             if (attribute == null) return new EnumValueElement(binding, label);
             var field = new ValueDropdownElement(binding, attribute, () => -1, label);
             binding.Track(field);

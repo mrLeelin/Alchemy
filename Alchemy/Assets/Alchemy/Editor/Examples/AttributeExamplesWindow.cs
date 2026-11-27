@@ -15,6 +15,7 @@ namespace Alchemy.Editor.Examples
     {
         public ExampleTabAttribute(string title) => Title = title;
         public string Title { get; }
+        public string Instructions { get; set; }
     }
 
     internal sealed class ExamplePage
@@ -205,6 +206,13 @@ namespace Alchemy.Editor.Examples
             if (page.Examples.Length > 0)
             {
                 var type = page.Examples[index];
+                var instructions = type.GetCustomAttribute<ExampleTabAttribute>()?.Instructions;
+                if (!string.IsNullOrEmpty(instructions))
+                {
+                    var guide = new Label(instructions);
+                    guide.AddToClassList("example-instructions");
+                    inspectorScroll.Add(guide);
+                }
                 preview = CreateInstance(type);
                 // HideAndDontSave includes NotEditable, which disables Unity's bound property fields.
                 preview.hideFlags = HideFlags.HideInHierarchy | HideFlags.DontSave;

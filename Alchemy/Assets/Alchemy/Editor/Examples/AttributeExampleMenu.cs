@@ -121,7 +121,7 @@ namespace Alchemy.Editor.Examples
             yield return new ExamplePage("Numbers", "Max Value", "Use ValidateInput to report a value above the maximum. Values are validated without clamping.", Attributes + "validate-input.html", typeof(MaximumExample));
             yield return new ExamplePage("Numbers", "Min Max Slider", "Unity Range edits one numeric value. Alchemy has no built-in two-handle Vector2 min/max slider.", null);
             yield return new ExamplePage("Numbers", "Min Value", "Unity's Min attribute enforces the minimum on a serialized numeric field.", UnityApi + "MinAttribute.html", typeof(MinimumExample));
-            yield return new ExamplePage("Numbers", "Progress Bar", "Alchemy has no built-in progress bar attribute or numeric bar drawer.", null);
+            yield return new ExamplePage("Numbers", "Progress Bar", "Display and edit a numeric value as a horizontal bar.\nUse a continuous fill to show a character’s health, or split the bar into segments to show occupied inventory slots.", "package:Documentation~/InspectorExamples.html#progress-bar", typeof(ProgressBarExample));
             yield return new ExamplePage("Numbers", "Property Range", "Unity's Range supplies a slider for a serialized float or int field. This does not expose a C# property.", UnityApi + "RangeAttribute.html", typeof(RangeSliderExample));
             yield return new ExamplePage("Numbers", "Unit", "Alchemy has no built-in unit conversion attribute or editable unit selector.", null);
             yield return new ExamplePage("Numbers", "Wrap", "Alchemy has no built-in numeric wrap attribute. Implement wrapping in the setter or an explicit value-change callback when required.", null);

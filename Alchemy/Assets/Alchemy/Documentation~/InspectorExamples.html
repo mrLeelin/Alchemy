@@ -23,6 +23,7 @@
     <li><a href="#list-drawer-settings">List Drawer Settings</a> and <a href="#dictionary-drawer-settings">Dictionary Drawer Settings</a></li>
     <li><a href="#enum-toggle-buttons">Enum Toggle Buttons</a> and <a href="#enum-paging">Enum Paging</a></li>
     <li><a href="#member-conditions">Show If, Hide If, Enable If and Disable If</a></li>
+    <li><a href="#progress-bar">Progress Bar</a></li>
   </ul></nav>
 
   <section id="box-group">
@@ -74,6 +75,18 @@ public Dictionary&lt;string, int&gt; Prices = new Dictionary&lt;string, int&gt; 
     <pre><code>public enum Difficulty { Easy = 10, Normal = 20, Hard = 50 }
 
 [EnumPaging] public Difficulty Level;</code></pre>
+  </section>
+  <section id="progress-bar">
+    <h2>Progress Bar</h2>
+    <p>Open <strong>Numbers → Progress Bar</strong> and click or drag along a bar to set its numeric value. The white bar demonstrates a negative minimum and a custom height. The green bar divides its ten-unit range into individual segments.</p>
+    <pre><code>[ProgressBar(0, 10, 0, 1, 0, Segmented = true)]
+public int OccupiedSlots = 5;
+
+public float Minimum;
+public float Maximum = 100;
+[ProgressBar(nameof(Minimum), nameof(Maximum))]
+public float Health = 50;</code></pre>
+    <p>Set <code>ColorGetter</code> to a named member that supplies the fill color. The health example uses a method accepting the current value. The stacked bar uses <code>BackgroundColorGetter</code> for the previous health layer and <code>DrawValueLabel = false</code> to hide its number. Its getter-only <code>[ShowInInspector]</code> property displays the active layer, while the slider edits the total health.</p>
   </section>
   <section id="member-conditions">
     <h2>Show If, Hide If, Enable If and Disable If</h2>

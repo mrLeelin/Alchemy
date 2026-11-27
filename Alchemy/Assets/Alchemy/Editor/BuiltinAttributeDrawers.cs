@@ -84,6 +84,13 @@ namespace Alchemy.Editor.Drawers
                 return;
             }
 
+            if (TargetElement is ReflectionField reflection && reflection.childCount == 1 &&
+                reflection[0] is IValueDropdownLabel reflectedLabel)
+            {
+                reflectedLabel.Label = string.Empty;
+                return;
+            }
+
             var labelElement = TargetElement.Q<Label>();
             if (labelElement == null) return;
             labelElement.text = string.Empty;

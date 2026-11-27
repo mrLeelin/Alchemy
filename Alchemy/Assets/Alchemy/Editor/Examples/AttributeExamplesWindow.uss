@@ -22,6 +22,7 @@
 #example-tabs .example-tab.selected { background-color: var(--surface); }
 #example-tabs Image { width: 14px; height: 14px; margin-right: 4px; }
 #example-preview { flex-grow: 1; min-height: 64px; background-color: var(--tab); }
+#example-preview .example-instructions { white-space: normal; margin: 0; padding: 20px 22px 16px 24px; border-bottom-width: 1px; border-bottom-color: var(--line); background-color: var(--surface); }
 #example-preview .unity-inspector-element { padding: 20px 22px 8px 24px; }
 .dark #example-preview .alchemy-inspector-group--dark { --alchemy-group-body: rgb(47,47,47); --alchemy-group-header: rgb(59,59,59); }
 #example-code-panel { min-height: 65px; background-color: var(--code); }
