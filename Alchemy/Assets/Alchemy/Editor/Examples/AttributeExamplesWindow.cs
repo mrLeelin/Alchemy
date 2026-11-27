@@ -64,7 +64,7 @@ namespace Alchemy.Editor.Examples
         VisualElement navigation, tabs, codeToolbar;
         ScrollView inspectorScroll, codeScroll;
         Label heading, explanation, code;
-        Button documentation;
+        Button documentation, unitOverview;
         ScriptableObject preview;
         UnityEditor.Editor previewEditor;
         ExampleSource source;
@@ -109,7 +109,11 @@ namespace Alchemy.Editor.Examples
             heading = new Label { name = "example-heading" };
             titleRow.Add(heading);
             documentation = new Button(OpenDocumentation) { text = "Documentation" };
-            titleRow.Add(documentation);
+            var actions = new VisualElement { name = "example-header-actions" };
+            titleRow.Add(actions);
+            unitOverview = new Button(UnitOverviewWindow.Open) { name = "open-unit-overview", text = "Unit Overview" };
+            actions.Add(unitOverview);
+            actions.Add(documentation);
             explanation = new Label { name = "example-description" };
             header.Add(explanation);
             tabs = new VisualElement { name = "example-tabs" };
@@ -187,6 +191,7 @@ namespace Alchemy.Editor.Examples
             selectedName = next.Name;
             heading.text = next.Name + " Attribute";
             explanation.text = next.Description;
+            unitOverview.style.display = next.Name == "Unit" ? DisplayStyle.Flex : DisplayStyle.None;
             documentation.SetEnabled(!string.IsNullOrEmpty(next.Documentation));
             BuildNavigation();
             SelectTab(Mathf.Clamp(tabIndex, 0, Mathf.Max(0, next.Examples.Length - 1)));
@@ -260,27 +265,13 @@ namespace Alchemy.Editor.Examples
             codeToolbar.Add(mode);
             codeToolbar.Add(new VisualElement { name = "source-toolbar-spacer" });
             codeToolbar.Add(new Button(() => EditorGUIUtility.systemCopyBuffer = CurrentSource()) { text = "Copy View" });
-            codeToolbar.Add(new Button(SaveComponent) { text = "Save Component Script" });
+            codeToolbar.Add(new Button(() => source.SaveComponent()) { text = "Save Component Script" });
             codeToolbar.SetEnabled(source != null);
             code.text = source != null ? ExampleSource.Highlight(CurrentSource(), EditorGUIUtility.isProSkin) : string.Empty;
             codeScroll.scrollOffset = Vector2.zero;
         }
 
         string CurrentSource() => componentCode ? source.Component : source.Body;
-
-        void SaveComponent()
-        {
-            string path = EditorUtility.SaveFilePanelInProject("Save Component Script", source.ClassName, "cs", "Choose a folder for the example component.");
-            if (string.IsNullOrEmpty(path)) return;
-            string className = System.IO.Path.GetFileNameWithoutExtension(path);
-            if (!ExampleSource.IsComponentName(className))
-            {
-                EditorUtility.DisplayDialog("Save Component Script", "Choose a file name that is a valid C# class name.", "OK");
-                return;
-            }
-            System.IO.File.WriteAllText(path, source.WithClassName(className));
-            AssetDatabase.ImportAsset(path);
-        }
 
         void ReleasePreview()
         {

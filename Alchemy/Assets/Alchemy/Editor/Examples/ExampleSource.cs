@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEditor;
@@ -16,9 +17,9 @@ namespace Alchemy.Editor.Examples
         readonly string classAttributes;
         readonly bool partial;
 
-        ExampleSource(Type type, string body, string imports, string classAttributes, bool partial)
+        internal ExampleSource(string className, string body, string imports, string classAttributes = "", bool partial = false)
         {
-            ClassName = type.Name;
+            ClassName = className;
             Body = body;
             this.imports = imports;
             this.classAttributes = classAttributes;
@@ -67,7 +68,7 @@ namespace Alchemy.Editor.Examples
                 string attributes = type.IsDefined(typeof(Alchemy.Inspector.HideScriptFieldAttribute), true) ? "[Alchemy.Inspector.HideScriptField]\n" : "";
                 if (type.IsDefined(typeof(Alchemy.Inspector.SearchableAttribute), true)) attributes += "[Alchemy.Inspector.Searchable]\n";
                 if (serialized) attributes += "[Alchemy.Serialization.AlchemySerialize]\n";
-                result = new ExampleSource(type, body, imports, attributes, serialized);
+                result = new ExampleSource(type.Name, body, imports, attributes, serialized);
                 return true;
             }
             return false;
@@ -81,6 +82,20 @@ namespace Alchemy.Editor.Examples
         }
 
         public static bool IsComponentName(string value) => Regex.IsMatch(value, @"^[\p{L}_][\p{L}\p{Nd}_]*$");
+
+        public void SaveComponent()
+        {
+            string path = EditorUtility.SaveFilePanelInProject("Save Component Script", ClassName, "cs", "Choose a folder for the example component.");
+            if (string.IsNullOrEmpty(path)) return;
+            string className = Path.GetFileNameWithoutExtension(path);
+            if (!IsComponentName(className))
+            {
+                EditorUtility.DisplayDialog("Save Component Script", "Choose a file name that is a valid C# class name.", "OK");
+                return;
+            }
+            File.WriteAllText(path, WithClassName(className));
+            AssetDatabase.ImportAsset(path);
+        }
 
         public static string Highlight(string source, bool dark)
         {

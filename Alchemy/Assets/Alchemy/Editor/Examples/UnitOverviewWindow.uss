@@ -1,0 +1,38 @@
+.unit-overview { --unit-header: rgb(210,210,210); --unit-nav: rgb(198,198,198); --unit-row: rgb(200,200,200); --unit-alt: rgb(210,210,210); --unit-column: rgb(186,186,186); --unit-line: rgb(153,153,153); --unit-badge: rgb(188,188,188); --unit-code: rgb(239,239,239); --unit-selection: rgb(115,151,203); --unit-color: rgb(48,48,48); }
+.unit-overview.dark { --unit-header: rgb(47,47,47); --unit-nav: rgb(53,53,53); --unit-row: rgb(43,43,43); --unit-alt: rgb(52,52,52); --unit-column: rgb(35,35,35); --unit-line: rgb(36,36,36); --unit-badge: rgb(36,36,36); --unit-code: rgb(24,24,24); --unit-selection: rgb(50,76,120); --unit-color: rgb(175,175,175); }
+#unit-layout, #unit-vertical { flex-grow: 1; min-height: 0; }
+#unit-sidebar { min-width: 140px; border-right-width: 1px; border-right-color: var(--unit-line); background-color: var(--unit-nav); }
+#unit-search { align-self: stretch; max-width: none; flex-shrink: 0; height: 18px; margin: 3px 3px 2px 5px; }
+#unit-navigation { flex-grow: 1; min-height: 0; }
+#unit-navigation .unit-category { height: 25px; flex-shrink: 0; border-radius: 0; margin: 0; padding: 0 0 0 17px; border-width: 0; background-color: var(--unit-nav); -unity-text-align: middle-left; color: var(--unit-color); }
+#unit-navigation .unit-category:hover { background-color: rgba(128,128,128,0.25); }
+#unit-navigation .unit-category.selected, .unit-row.selected { background-color: var(--unit-selection); }
+#unit-main { min-width: 227px; background-color: var(--unit-header); color: var(--unit-color); }
+#unit-header { height: 48px; flex-shrink: 0; padding: 0 10px 0 12px; flex-direction: row; align-items: center; justify-content: space-between; }
+#unit-heading { font-size: 22px; margin: 0; padding: 0; }
+#unit-reset { width: 100px; height: 20px; margin: 0; padding: 0 0 0 17px; }
+#unit-reset-icon { position: absolute; left: 22px; top: 2px; width: 14px; height: 14px; }
+#unit-rows { flex-grow: 1; min-height: 55px; background-color: var(--unit-row); }
+#unit-columns, .unit-row { height: 25px; flex-shrink: 0; flex-direction: row; align-items: stretch; border-bottom-width: 1px; border-bottom-color: var(--unit-line); }
+#unit-columns { background-color: var(--unit-column); }
+.unit-column { min-width: 0; flex-shrink: 0; margin: 0; padding: 0; border-right-width: 1px; border-right-color: var(--unit-line); -unity-font-style: bold; -unity-text-align: middle-center; }
+.unit-row { background-color: var(--unit-row); }
+.unit-cell { min-width: 0; flex-shrink: 0; flex-direction: row; align-items: center; padding: 0 5px; border-right-width: 1px; border-right-color: var(--unit-line); }
+.unit-value-cell { flex-grow: 1; flex-basis: 0; min-width: 0; }
+.unit-name, .unit-symbol { min-width: 0; height: 19px; margin: 0; padding: 0 2px; flex-grow: 1; border-width: 0; border-radius: 2px; background-color: var(--unit-badge); color: var(--unit-color); }
+.unit-symbol { margin: 0 2px; }
+.unit-name:hover, .unit-symbol:hover { background-color: rgba(128,128,128,0.28); }
+.unit-converted { min-width: 0; height: 19px; flex-grow: 1; margin: 0; padding: 0; }
+.unit-suffix { position: absolute; top: 1px; bottom: 0; margin: 0; padding: 0; -unity-text-align: middle-left; opacity: .57; }
+#unit-code-panel { min-height: 65px; background-color: var(--unit-code); }
+#unit-toolbar { flex-direction: row; height: 24px; flex-shrink: 0; border-top-width: 1px; border-bottom-width: 1px; border-color: var(--unit-line); background-color: var(--unit-header); }
+#unit-toolbar Button { margin: 0; padding: 0 5px; border-radius: 0; border-width: 0; border-right-width: 1px; border-right-color: var(--unit-line); background-color: var(--unit-header); color: var(--unit-color); }
+#unit-toolbar-spacer { flex-grow: 1; border-right-width: 1px; border-right-color: var(--unit-line); }
+#unit-code-scroll { flex-grow: 1; min-height: 0; }
+#unit-code { font-size: 12px; margin: 3px 7px 9px 7px; padding: 0; -unity-text-align: upper-left; }
+
+.unit-menu-rule { position: absolute; bottom: 0; left: 13px; right: 13px; height: 1px; background-color: var(--unit-line); }
+.selected > .unit-menu-rule { display: none; }
+.unit-alternating { background-color: var(--unit-alt); }
+#unit-empty-grid { flex-shrink: 0; overflow: hidden; background-color: var(--unit-row); }
+.unit-grid-guide { position: absolute; top: 0; bottom: 0; width: 1px; background-color: var(--unit-line); }

@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Reflection;
-using System.Text.RegularExpressions;
 using Alchemy.Inspector;
 using UnityEditor;
 using UnityEngine;
@@ -35,7 +33,6 @@ namespace Alchemy.Editor.Elements
         HelpBox warning;
         bool updating;
         object lastUnitValue;
-        static readonly Regex QuantityText = new Regex(@"^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?)\s*(.*?)\s*$");
 
         internal static bool IsRequested(MemberInfo member)
         {
@@ -351,11 +348,10 @@ namespace Alchemy.Editor.Elements
         {
             if (updating || storedUnit == null) return;
             lastUnitValue = null;
-            var match = QuantityText.Match(text);
-            if (match.Success && double.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double amount))
+            if (displayUnit.TryParseQuantity(text, out var amount))
             {
-                var entered = match.Groups[2].Length == 0 ? displayUnit : UnitDefinition.Find(Units.Unset, match.Groups[2].Value, storedUnit.Dimension);
-                if (entered != null && !double.IsInfinity(amount)) { Commit(entered.ConvertTo(amount, storedUnit)); return; }
+                double stored = displayUnit.ConvertTo(amount, storedUnit);
+                if (!double.IsInfinity(stored) && !double.IsNaN(stored)) { Commit(stored); return; }
             }
             Refresh();
         }
@@ -363,9 +359,9 @@ namespace Alchemy.Editor.Elements
         void BuildUnitMenu(ContextualMenuPopulateEvent evt)
         {
             if (storedUnit == null || unit.ForceDisplayUnit) return;
-            foreach (var option in UnitDefinition.All.Where(u => u.Dimension == storedUnit.Dimension))
+            foreach (var option in UnitRegistry.Options(storedUnit.Dimension))
             {
-                evt.menu.AppendAction(option.Unit + " (" + option.Symbol + ")", _ =>
+                evt.menu.AppendAction(option.DisplayName + " (" + option.Symbol + ")", _ =>
                 {
                     displayUnit = option; lastUnitValue = null; Refresh();
                 }, _ => displayUnit == option ? DropdownMenuAction.Status.Checked : DropdownMenuAction.Status.Normal);
