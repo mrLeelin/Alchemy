@@ -39,7 +39,7 @@ v2.0 also adds EditorWindow and Hierarchy extensions. These make it easy to buil
 3. Enter the following URL:
 
 ```
-https://github.com/annulusgames/Alchemy.git?path=/Alchemy/Assets/Alchemy
+https://github.com/mrLeelin/Alchemy.git?path=/Alchemy/Assets/Alchemy#main
 ```
 
 Alternatively, open `Packages/manifest.json` and add the following entry to the `dependencies` block:
@@ -47,7 +47,7 @@ Alternatively, open `Packages/manifest.json` and add the following entry to the 
 ```json
 {
     "dependencies": {
-        "com.annulusgames.alchemy": "https://github.com/annulusgames/Alchemy.git?path=/Alchemy/Assets/Alchemy"
+        "com.annulusgames.alchemy": "https://github.com/mrLeelin/Alchemy.git?path=/Alchemy/Assets/Alchemy#main"
     }
 }
 ```
